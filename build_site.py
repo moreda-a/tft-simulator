@@ -14,7 +14,7 @@ def build_site(output):
     for slots in (1, 2, 3):
         for indices in itertools.combinations_with_replacement(range(len(items)), slots):
             rows.append(indices)
-    data = {"items": items, "rules": ITEMS, "unit": JINX, "rows": rows}
+    data = {"items": items, "rules": ITEMS, "symbols": json.loads((ROOT / "web/unit-icons.json").read_text()), "unit": JINX, "rows": rows}
     template = (ROOT / "web/index.html").read_text().replace(
         "__COMBAT_ENGINE__", (ROOT / "web/combat.js").read_text())
     for token, asset in [("__ITEM_ICONS__", "item-icons.webp"), ("__SPLASH__", "jinx-splash.webp")]:

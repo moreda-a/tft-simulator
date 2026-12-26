@@ -22,6 +22,9 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 @media(max-width:650px){.layout{display:flex;flex-direction:column}.setup,.ranking{width:100%}.setup{gap:8px}.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.pick{font-size:.79rem}.box{padding:12px}.rankrow .gear{display:flex}.rankrow .gear>span{font-size:.8rem}header{margin-bottom:12px}header:before{background-size:auto,auto 170%;background-position:center,right 25%}.result-head,.rankrow{grid-template-columns:1.1rem 1fr 3.8rem 3.2rem}.hero-build{padding:12px}.rank-title h2{font-size:1.25rem}.rank-title .tabs{gap:.2rem}}
 @media(max-width:380px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .settings{margin:0}.settings summary{font-weight:700;color:var(--text)}.settings summary span{float:right;color:var(--mint)}.fields,#stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.fields label{font-size:.85rem}.fields input,.fields select,#switch{width:100%;padding:.42rem;background:#15151e;color:var(--text);border:1px solid var(--edge);border-radius:4px}.fields label input,.fields label select{display:block;margin-top:.2rem}#switch{width:4.5rem}.unit-info{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--edge)}.unit-info h3{font-size:1.02rem;margin-top:.85rem}.unit-info p{max-width:65ch}#stat-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#stat-grid div{padding:.5rem;border:1px solid var(--edge);border-radius:5px}dt{font-size:.84rem;color:var(--muted)}dd{margin:0;font-weight:650}
+.unit-info.box{margin:0;padding:15px;border:1px solid #66536d;background:linear-gradient(150deg,#302431,#1d1b29 60%)}.unit-head{display:flex;gap:.7rem;align-items:center}.unit-head>img{width:58px;height:58px;object-fit:cover;border-radius:6px;border:2px solid #b577d9}.unit-head p{margin:0}.stat-icon{width:1.04em;height:1.04em;object-fit:contain;vertical-align:-.15em;margin-right:.24em}.physical{color:#ffbc8a}.magic{color:#c6a9ff}.burn{color:#fff3b9}.speed{color:#f3cd7b}.mana{color:#85d6ff;font-size:.88rem;margin-top:.3rem}.scaling{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;margin:.7rem 0}.scaling caption{text-align:left;font-weight:650;margin-bottom:.3rem}.scaling td,.scaling th{padding:.28rem;text-align:center;border-bottom:1px solid var(--edge)}.scaling th:first-child{text-align:left}.active-star{background:#49364a}.damage-split{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.85rem;margin-top:.8rem}.damage-split img:nth-of-type(2){margin-left:.45rem}
+@media(max-width:650px){.setup .unit-info{order:4}.layout{display:grid}.setup{display:contents}.ranking{grid-row:4}.setup .unit-info{grid-row:5}#stat-grid{grid-template-columns:1fr 1fr}}
+.row-split{flex-basis:100%;color:var(--muted)}
 </style>
 <header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small id="hero-stars">★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span id="hero-shot">Big Shot</span></div></div></header>
 <main><div class="layout">
@@ -35,24 +38,34 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 <label>Jinx star level<select id="stars"><option value="1">1 star</option><option selected value="2">2 stars</option><option value="3">3 stars</option></select></label>
 <label>Tank armor<input id="tank-armor" type="number" min="0" max="1000" value="150" required></label>
 <label>Backline armor<input id="back-armor" type="number" min="0" max="1000" value="40" required></label>
+<label>Tank preset<select id="hp-preset"><option value="3450">Geared Shyvana ★★</option><option value="1800">Base Shyvana ★★</option><option value="3750">Geared after cast¹</option><option value="">Custom</option></select></label>
+<label>Tank max HP<input id="tank-hp" type="number" min="1" max="100000" value="3450" required></label>
+<label>Backline max HP<input id="back-hp" type="number" min="1" max="100000" value="1530" required></label>
+<label>Tank durability (%)<input id="tank-dr" type="number" min="0" max="100" step="any" value="19" required></label>
+<label>Backline durability (%)<input id="back-dr" type="number" min="0" max="100" step="any" value="0" required></label>
 <label>AD gift at (seconds)<input id="gift" type="number" min="0" max="121" value="12" required></label></div>
-<label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
-<p>7 Ionic Spark, 2 Hitmaker, no consumables. Targets survive until the switch or fight end.</p>
+<label><input id="ally-burn" type="checkbox"> Ally already maintains 1% Burn</label><label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
+<p>7 Ionic Spark, 2 Hitmaker, no consumables. Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. ¹After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
 <div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div></form></details>
-<div class="box"><h2>Items on Jinx</h2>
+<section class="unit-info box"><div class="unit-head"><img id="set-portrait" alt=""><div><h2>Jinx</h2><p>Attack Marksman · 4 cost</p></div></div><div class="tabs" id="unit-tabs">
+<button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
+<div id="ability"><h3>Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i>30 / 90 mana</div><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
+<table class="scaling"><caption>Damage per missile</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody>
+<tr class="physical"><th><i data-symbol="ad"></i> AD term</th><td>45</td><td>68</td><td>350</td></tr>
+<tr class="magic"><th><i data-symbol="ap"></i> AP term</th><td>6</td><td>9</td><td>30</td></tr>
+<tr><th>Base total</th><td>51</td><td>77</td><td>380</td></tr></tbody></table>
+<p id="spell-damage"></p><p>2.24s cast · 2.22s mana lock</p></div>
+<div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section><div class="box"><h2>Items on Jinx</h2>
 <div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
 <div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div></section>
 <section class="ranking"><div class="rank-title"><h2>Build rankings</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div></div>
 <div id="recommendation" class="hero-build" aria-live="polite"></div>
 <div class="result-head"><span>#</span><span>Build</span><span class="num">DPS</span><span class="num">Gap</span></div><div id="results" aria-label="Ranked builds"></div>
-<section class="unit-info"><h2>Jinx · Attack Marksman</h2><div class="tabs" id="unit-tabs">
-<button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
-<div id="ability"><h3>Boom Boom POW POW</h3><p>Fire 16 missiles, plus one for every 35% bonus attack speed. Each missile deals physical damage to a nearby enemy.</p><p id="spell-damage"></p><p>30 / 90 mana · 2.24s cast · 2.22s mana lock</p></div>
-<div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section></section></div>
+</section></div>
 </main><script type="application/json" id="data">__BUILD_DATA__</script>
 <script>
 __COMBAT_ENGINE__
-const {items, rules, unit, rows} = JSON.parse(document.getElementById('data').textContent);
+const {items, rules, unit, rows, symbols} = JSON.parse(document.getElementById('data').textContent);
 const el = id => document.getElementById(id);
 let target = 'tank';
 let slots = 3;
@@ -113,11 +126,15 @@ let scoreCache = new Map();
 function applySettings() {
   fight = {seconds:+el('duration').value, stars:+el('stars').value,
     tankArmor:+el('tank-armor').value, backArmor:+el('back-armor').value,
+    tankHP:+el('tank-hp').value, backHP:+el('back-hp').value, alliedBurn:el('ally-burn').checked,
+    tankDurability:+el('tank-dr').value/100, backDurability:+el('back-dr').value/100,
     gift:+el('gift').value, sunder:el('sunder').checked, bigShot:el('big-shot').checked};
   el('switch').max = fight.seconds;
   el('switch').value = Math.min(+el('switch').value || 10,fight.seconds);
   render();
 }
+el('hp-preset').onchange = () => {const hp = el('hp-preset').value; if (hp) {el('tank-hp').value = hp; el('tank-dr').value = hp === '1800' ? 0 : 19; el('tank-armor').value = hp === '1800' ? 60 : 150;}};
+for(const id of ['tank-hp','tank-dr','tank-armor']) el(id).oninput = () => {el('hp-preset').value = '';};
 el('settings').onsubmit = event => {event.preventDefault(); applySettings();};
 el('reset-fight').onclick = () => {el('settings').reset(); el('switch').value=10; applySettings();};
 el('switch').onchange = () => {
@@ -132,19 +149,27 @@ el('unit-tabs').onclick = event => {
     b.setAttribute('aria-pressed',String(active)); el(b.dataset.panel).hidden = !active;
   }
 };
+function appendSymbol(parent,key) {
+  const img = document.createElement('img'); img.src=symbols[key]; img.alt=''; img.className='stat-icon'; parent.append(img);
+}
+el('set-portrait').src=symbols.jinx;
+for(const marker of document.querySelectorAll('[data-symbol]')) appendSymbol(marker,marker.dataset.symbol);
 function showUnit() {
   const star = fight.stars-1;
   el('hero-stars').textContent = '★'.repeat(fight.stars);
   el('hero-shot').hidden = !fight.bigShot;
   el('stats-title').textContent = fight.stars+'-star base stats';
   const ad = [45,68,350][star], ap = [6,9,30][star];
-  el('spell-damage').textContent = 'At '+fight.stars+'★, each missile deals '+(ad+ap)+' base damage ('+ad+' scaled by AD + '+ap+' scaled by AP).';
+  document.querySelectorAll('.scaling tr').forEach(row => [...row.cells].forEach((cell,i) =>
+    cell.classList.toggle('active-star',i === fight.stars)));
+  el('spell-damage').innerHTML = '<b class="physical">Physical at '+fight.stars+'★</b> = <b class="physical">'+ad+' × AD multiplier</b> + <b class="magic">'+ap+' × AP / 100</b>.';
   el('stat-grid').replaceChildren();
   const stats = {'Health':[850,1530,2754][star],'Mana':'30 / 90','Attack damage':[55,82.5,123.75][star],
     'Ability power':100,'Armor':unit.armor,'Magic resist':unit.mr,'Attack speed':unit.attack_speed,
     'Crit chance':'25%','Crit damage':'140%','Range':'4 hexes'};
-  for (const [label,value] of Object.entries(stats)) {
-    const cell = add(el('stat-grid'),'div',''); add(cell,'dt',label); add(cell,'dd',value);
+  const keys = ['hp','mana','ad','ap','armor','mr','as','crit-chance','crit-damage','range'];
+  for (const [index,[label,value]] of Object.entries(stats).entries()) {
+    const cell = add(el('stat-grid'),'div',''); add(cell,'dt',label); const dd = add(cell,'dd',''); appendSymbol(dd,keys[index]); dd.append(String(value));
   }
 }
 function matches(indices, locks) {
@@ -174,6 +199,7 @@ function render() {
   const key = JSON.stringify(config);
   if (scoreCache.key !== key) {scoreCache = new Map(); scoreCache.key = key;}
   showUnit();
+  el('description').textContent += mixed ? ' HP '+fight.tankHP+' / '+fight.backHP+'.' : ' '+(target==='tank'?fight.tankHP:fight.backHP).toLocaleString()+' max HP.';
   picker();
   el('sizes').replaceChildren();
   for (let count=1; count<=3; count++) {
@@ -199,16 +225,24 @@ function render() {
   add(total,'small',' DPS');
   const featured = add(hero,'div','','gear');
   (needed.length ? needed : winning).forEach(i => itemLabel(add(featured,'span',''),i));
+  const parts = damagePerSecond(winning.map(i=>items[i]),rules,unit,config,true);
+  const breakdown = add(hero,'div','','damage-split');
+  appendSymbol(breakdown,'ad'); add(breakdown,'span',parts.physical.toFixed(1)+' physical DPS','physical');
+  appendSymbol(breakdown,'burn'); add(breakdown,'span',parts.burn.toFixed(1)+' true Burn DPS','burn');
   el('results').replaceChildren();
   for (const [rank,[indices,score]] of eligible.slice(0,5).entries()) {
     const row = add(el('results'),'div','','rankrow');
     add(row,'span',String(rank + 1),'rank');
     const gear = add(row,'div','','gear');
     indices.forEach(i => itemLabel(add(gear,'span',''),i));
+    if (indices.some(i => ['Red Buff','Morellonomicon'].includes(items[i]))) {
+      const split = damagePerSecond(indices.map(i=>items[i]),rules,unit,config,true);
+      add(gear,'small',split.physical.toFixed(1)+' physical + '+split.burn.toFixed(1)+' true Burn DPS','row-split');
+    }
     const metric = add(row,'strong',score.toFixed(1),'num');
     const bar = add(metric,'i','','dpsbar');
-    bar.style.width = 100 * score/bestScore + '%';
-    const gap = 100*(bestScore-score)/bestScore;
+    bar.style.width = (bestScore ? 100 * score/bestScore : 0) + '%';
+    const gap = bestScore ? 100*(bestScore-score)/bestScore : 0;
     add(row,'span',rank === 0 ? 'Best' : '−'+gap.toFixed(1)+'%','num '+(rank === 0 ? 'best':'gap'));
   }
 }
