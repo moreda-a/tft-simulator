@@ -25,13 +25,14 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 .unit-info.box{margin:0;padding:15px;border:1px solid #66536d;background:linear-gradient(150deg,#302431,#1d1b29 60%)}.unit-head{display:flex;gap:.7rem;align-items:center}.unit-head>img{width:58px;height:58px;object-fit:cover;border-radius:6px;border:2px solid #b577d9}.unit-head p{margin:0}.stat-icon{width:1.04em;height:1.04em;object-fit:contain;vertical-align:-.15em;margin-right:.24em}.physical{color:#ffbc8a}.magic{color:#c6a9ff}.burn{color:#fff3b9}.speed{color:#f3cd7b}.mana{color:#85d6ff;font-size:.88rem;margin-top:.3rem}.scaling{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;margin:.7rem 0}.scaling caption{text-align:left;font-weight:650;margin-bottom:.3rem}.scaling td,.scaling th{padding:.28rem;text-align:center;border-bottom:1px solid var(--edge)}.scaling th:first-child{text-align:left}.active-star{background:#49364a}.damage-split{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.85rem;margin-top:.8rem}.damage-split img:nth-of-type(2){margin-left:.45rem}
 @media(max-width:650px){.setup .unit-info{order:4}.layout{display:grid}.setup{display:contents}.ranking{grid-row:4}.setup .unit-info{grid-row:5}#stat-grid{grid-template-columns:1fr 1fr}}
 .row-split{flex-basis:100%;color:var(--muted)}
+.target-line{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;font-size:.88rem;margin-top:.65rem}.target-line strong{color:var(--muted)}.target-stat{white-space:nowrap;font-variant-numeric:tabular-nums}.target-stat img{margin:0}.spell-heading{display:flex;align-items:center;gap:.65rem;margin-top:.8rem}.spell-heading h3{margin:0}.spell-heading>img{width:40px;height:40px;border:1px solid #896b99;border-radius:5px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small id="hero-stars">★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span id="hero-shot">Big Shot</span></div></div></header>
 <main><div class="layout">
 <section class="setup" aria-label="Fight setup">
 <div class="box"><h2>Target scenario</h2><div class="tabs" id="targets">
 <button data-target="tank" aria-pressed="true">Tank</button><button data-target="mixed" aria-pressed="false">Tank then backline</button><button data-target="backline" aria-pressed="false">Backline only</button></div>
-<label id="timing" hidden>Switch target after <input id="switch" type="number" min="1" max="20" value="10" required> seconds</label><p id="description"></p></div>
+<label id="timing" hidden>Switch target after <input id="switch" type="number" min="1" max="20" value="10" required> seconds</label><div id="description" aria-live="polite"></div></div>
 <details class="box settings"><summary>Fight assumptions <span id="fight-summary"></span></summary>
 <form id="settings"><div class="fields">
 <label>Battle length (seconds)<input id="duration" type="number" min="1" max="120" value="20" required></label>
@@ -45,12 +46,12 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 <label>Backline durability (%)<input id="back-dr" type="number" min="0" max="100" step="any" value="0" required></label>
 <label>AD gift at (seconds)<input id="gift" type="number" min="0" max="121" value="12" required></label></div>
 <label><input id="unique-items" type="checkbox" checked> Only suggest duplicate items when I lock extra copies</label>
-<label><input id="ally-burn" type="checkbox"> Ally already maintains 1% Burn</label><label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
+<label><input id="ally-burn" type="checkbox" checked> Ally already maintains 1% Burn</label><label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
 <p>7 Ionic Spark, 2 Hitmaker, no consumables. Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. ¹After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
 <div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div></form></details>
 <section class="unit-info box"><div class="unit-head"><img id="set-portrait" alt=""><div><h2>Jinx</h2><p>Attack Marksman · 4 cost</p></div></div><div class="tabs" id="unit-tabs">
 <button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
-<div id="ability"><h3>Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i>30 / 90 mana</div><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
+<div id="ability"><div class="spell-heading"><img id="ability-art" alt=""><div><h3>Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i>30 / 90 mana</div></div></div><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
 <table class="scaling"><caption>Damage per missile</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody>
 <tr class="physical"><th><i data-symbol="ad"></i> AD</th><td>45</td><td>68</td><td>350</td></tr>
 <tr class="magic"><th><i data-symbol="ap"></i> AP</th><td>6</td><td>9</td><td>30</td></tr>
@@ -156,6 +157,7 @@ function appendSymbol(parent,key) {
   const img = document.createElement('img'); img.src=symbols[key]; img.alt=''; img.className='stat-icon'; parent.append(img);
 }
 el('set-portrait').src=symbols.jinx;
+el('ability-art').src=symbols.ability;
 for(const marker of document.querySelectorAll('[data-symbol]')) appendSymbol(marker,marker.dataset.symbol);
 function showUnit() {
   const star = fight.stars-1;
@@ -194,18 +196,33 @@ function add(parent, tag, value, className) {
   parent.append(node);
   return node;
 }
+function hasBurnItem(indices) {
+  return indices.some(i => ['Red Buff','Morellonomicon'].includes(items[i]));
+}
 function render() {
   const mixed = target === 'mixed';
   el('timing').hidden = !mixed;
   const switchAt = Math.min(fight.seconds,Math.max(1,+el('switch').value || 1));
   el('fight-summary').textContent = fight.seconds+'s · '+fight.stars+'★';
-  el('description').textContent = mixed ? fight.tankArmor+' armor for '+switchAt+'s, then '+fight.backArmor+' armor for '+(fight.seconds-switchAt)+'s.' :
-    (target === 'tank' ? fight.tankArmor+' armor · tank' : fight.backArmor+' armor · backliner')+' · '+fight.seconds+' seconds.';
+  const description = el('description');
+  description.replaceChildren();
+  function targetLine(label, armor, hp, time) {
+    const line = add(description,'div','','target-line');
+    add(line,'strong',label+' · '+time+'s');
+    for (const [key,value,title] of [['armor',armor,'Armor'],['hp',hp,'Max HP']]) {
+      const stat = add(line,'span','','target-stat');
+      stat.append(value.toLocaleString()+' ');
+      appendSymbol(stat,key);
+      stat.title = title;
+      add(stat,'span',' '+title,'sr-only');
+    }
+  }
+  if (target !== 'backline') targetLine('Tank',fight.tankArmor,fight.tankHP,mixed ? switchAt : fight.seconds);
+  if (target !== 'tank') targetLine('Backline',fight.backArmor,fight.backHP,mixed ? fight.seconds-switchAt : fight.seconds);
   const config = {...fight,target,switchAt};
   const key = JSON.stringify(config);
   if (scoreCache.key !== key) {scoreCache = new Map(); scoreCache.key = key;}
   showUnit();
-  el('description').textContent += mixed ? ' HP '+fight.tankHP+' / '+fight.backHP+'.' : ' '+(target==='tank'?fight.tankHP:fight.backHP).toLocaleString()+' max HP.';
   picker();
   el('sizes').replaceChildren();
   for (let count=1; count<=3; count++) {
@@ -231,17 +248,19 @@ function render() {
   add(total,'small',' DPS');
   const featured = add(hero,'div','','gear');
   (needed.length ? needed : winning).forEach(i => itemLabel(add(featured,'span',''),i));
-  const parts = damagePerSecond(winning.map(i=>items[i]),rules,unit,config,true);
-  const breakdown = add(hero,'div','','damage-split');
-  appendSymbol(breakdown,'ad'); add(breakdown,'span',parts.physical.toFixed(1)+' physical DPS','physical');
-  appendSymbol(breakdown,'burn'); add(breakdown,'span',parts.burn.toFixed(1)+' true Burn DPS','burn');
+  if (!fight.alliedBurn && hasBurnItem(winning)) {
+    const parts = damagePerSecond(winning.map(i=>items[i]),rules,unit,config,true);
+    const breakdown = add(hero,'div','','damage-split');
+    appendSymbol(breakdown,'ad'); add(breakdown,'span',parts.physical.toFixed(1)+' physical DPS','physical');
+    appendSymbol(breakdown,'burn'); add(breakdown,'span',parts.burn.toFixed(1)+' true Burn DPS','burn');
+  }
   el('results').replaceChildren();
   for (const [rank,[indices,score]] of eligible.slice(0,5).entries()) {
     const row = add(el('results'),'div','','rankrow');
     add(row,'span',String(rank + 1),'rank');
     const gear = add(row,'div','','gear');
     indices.forEach(i => itemLabel(add(gear,'span',''),i));
-    if (indices.some(i => ['Red Buff','Morellonomicon'].includes(items[i]))) {
+    if (!fight.alliedBurn && hasBurnItem(indices)) {
       const split = damagePerSecond(indices.map(i=>items[i]),rules,unit,config,true);
       add(gear,'small',split.physical.toFixed(1)+' physical + '+split.burn.toFixed(1)+' true Burn DPS','row-split');
     }
