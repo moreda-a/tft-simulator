@@ -62,3 +62,9 @@ Select a tank, backliner, or mid-fight target switch. Open Fight assumptions to 
 The offline page embeds a Jinx portrait from Riot Data Dragon and Set 19 item icons from the Little Buddy Bot set reference. The icon strip follows the alphabetically sorted 19.2b item names.
 
 Red Buff and Morellonomicon refresh one 1%-max-HP true-damage Burn on attack or missile impact. The simulator assumes full one-second ticks starting a second after application. A target switch retires the tank and its Burn. Permanent allied Burn removes incremental item Burn credit. Max HP sets tick size, while armor and durability mitigate physical damage. The geared Shyvana preset uses calculated pre-transform maximum HP and 19% durability from two Spirit Visages. Sunfire proximity, Wound value, healing, shields, and automatic target deaths are outside the backline DPS model. Unit and stat art comes from the Little Buddy Bot Set 19 reference.
+
+### Vayne Graves
+
+Select **Vayne · Vayne Graves** or open the calculator with `?carry=vayne`. The preset uses TFT Academy’s main level-eight board and its three recommended items. Primary-target DPS is the default. **Include Trickshot bounce** estimates a 22% ricochet to a second identical target, excluding secondary item procs. Graves and Infernal Idol damage are outside Vayne’s personal DPS. Run `python rank.py --carry vayne --distinct` for the Python ranking.
+
+Darkest Hour replaces the next three attack hits with physical damage plus target-max-HP true damage. The model treats the empowered physical packet as an ability for Precision, permits mana gain after the cast animation, and replaces any remaining charges on recast. It approximates the cast duration with inverse attack speed bounded below at 0.26s and uses the shared windup approximation. These are modeling assumptions. See [the board](https://tftacademy.com/tierlist/comps/set-19-vayne-graves) and [the ability and timings](https://tftflow.com/champions/set19/vayne).

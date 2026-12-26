@@ -6,7 +6,7 @@
 :root{color-scheme:dark;--bg:#101019;--panel:#1c1c29;--edge:#383749;--text:#fbf6ff;--muted:#c1bacb;--accent:#f4a4cb;--mint:#86eddb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.4 system-ui,sans-serif}main{max-width:1240px;padding:0 clamp(12px,3vw,46px) 40px;margin:auto}
 header{position:relative;isolation:isolate;overflow:hidden;background:#201924;border-bottom:2px solid var(--accent);margin-bottom:22px}
-header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#191522 10%,rgba(25,21,34,.94) 27%,transparent 70%),url(__SPLASH__) right 8% / min(85%,1120px) auto no-repeat}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#191522 10%,rgba(25,21,34,.94) 27%,transparent 70%),var(--carry-art,url(__SPLASH__)) right 8% / min(85%,1120px) auto no-repeat}
 .banner{max-width:1240px;margin:auto;padding:30px clamp(18px,4vw,54px) 32px}
 .meta,.eyebrow,.result-head{font:700 .78rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .meta{color:var(--accent)}h1{font:italic 900 clamp(3.5rem,7vw,6.1rem)/.93 system-ui,sans-serif;letter-spacing:-.065em;margin:12px 0}h1 small{font:550 clamp(.98rem,2vw,1.35rem)/1 system-ui;letter-spacing:0;color:#f6c1df;margin-left:.7rem}
@@ -27,26 +27,27 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 .row-split{flex-basis:100%;color:var(--muted)}
 .target-line{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;font-size:.88rem;margin-top:.65rem}.target-line strong{color:var(--muted)}.target-stat{white-space:nowrap;font-variant-numeric:tabular-nums}.target-stat img{margin:0}.spell-heading{display:flex;align-items:center;gap:.65rem;margin-top:.8rem}.spell-heading h3{margin:0}.spell-heading>img{width:40px;height:40px;border:1px solid #896b99;border-radius:5px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .target-grid{width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0 .5rem;font-size:.86rem}.target-grid th:first-child{width:42%;text-align:left}.target-grid th{font-weight:600;color:var(--muted)}.target-grid td,.target-grid th{padding:.25rem}.target-grid input{width:100%;min-width:0;background:#15151e;border:1px solid var(--edge);border-radius:5px;color:var(--text);padding:.4rem}.target-grid .stat-icon,.toggles .stat-icon{width:1.12em;height:1.12em}.toggles{display:grid;gap:.3rem}.toggles label{display:flex;align-items:center;gap:.25rem;margin:0}.settings .preset-notes{margin-top:.8rem}.settings .preset-notes summary{font-size:.83rem;color:var(--muted);font-weight:500}.target-line{gap:.55rem}
+body:not(.vayne) .vayne-only,body.vayne .jinx-only{display:none!important}.banner nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}.banner nav a{color:var(--text);background:#211b29ee;border:1px solid #675867;border-radius:5px;padding:.35rem .65rem;text-decoration:none;font-size:.9rem}.banner nav a[aria-current]{border-color:var(--accent);color:var(--accent)}#guide-build{margin:.6rem 0}
 </style>
-<header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small id="hero-stars">★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span id="hero-shot">Big Shot</span></div></div></header>
+<header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><nav aria-label="Carry preset"><a href="?carry=jinx" id="choose-jinx">Jinx · Ionic Spark</a> <a href="?carry=vayne" id="choose-vayne">Vayne · Vayne Graves</a></nav><h1><span data-carry>Jinx</span><small id="hero-stars">★★</small></h1><div class="traits"><span id="trait-a">7 Ionic Spark</span><span id="trait-b">2 Hitmaker</span><span id="hero-shot">Big Shot</span></div></div></header>
 <main><div class="layout">
 <section class="setup" aria-label="Fight setup">
 <div class="box"><h2>Target scenario</h2><div class="tabs" id="targets">
 <button data-target="tank" aria-pressed="true">Tank</button><button data-target="mixed" aria-pressed="false">Tank then backline</button><button data-target="backline" aria-pressed="false">Backline only</button></div>
 <label id="timing" hidden>Switch target after <input id="switch" type="number" min="1" max="20" value="10" required> seconds</label><div id="description" aria-live="polite"></div></div>
 <details class="box settings"><summary>Fight assumptions <span id="fight-summary"></span></summary>
-<form id="settings"><div class="fields"><label>Duration (s)<input id="duration" type="number" min="1" max="120" value="20" required></label><label>Jinx ★<select id="stars"><option value="1">1 star</option><option selected value="2">2 stars</option><option value="3">3 stars</option></select></label><label><i data-symbol="ad"></i> AD gift (s)<input id="gift" type="number" min="0" max="121" value="12" required></label><label>Tank preset<select id="hp-preset"><option value="3450">Geared Shyvana ★★</option><option value="1800">Base Shyvana ★★</option><option value="3750">Geared after cast</option><option value="">Custom</option></select></label></div><table class="target-grid"><thead><tr><td></td><th scope="col">Tank</th><th scope="col">Backline</th></tr></thead><tbody><tr><th scope="row"><i data-symbol="hp"></i>Max HP</th><td><input aria-label="Tank Max HP" id="tank-hp" type="number" min="1" max="100000" value="3450" required></td><td><input aria-label="Backline Max HP" id="back-hp" type="number" min="1" max="100000" value="1530" required></td></tr><tr><th scope="row"><i data-symbol="armor"></i>Armor</th><td><input aria-label="Tank Armor" id="tank-armor" type="number" min="0" max="1000" value="150" required></td><td><input aria-label="Backline Armor" id="back-armor" type="number" min="0" max="1000" value="40" required></td></tr><tr><th scope="row"><i data-symbol="durability"></i>Durability %</th><td><input aria-label="Tank Durability %" id="tank-dr" type="number" min="0" max="100" step="any" value="19" required></td><td><input aria-label="Backline Durability %" id="back-dr" type="number" min="0" max="100" step="any" value="0" required></td></tr></tbody></table><div class="toggles"><label><input id="ally-burn" type="checkbox" checked> <i data-symbol="burn"></i>Allied Burn</label><label><input id="sunder" type="checkbox"> <i data-symbol="sunder"></i>Allied Sunder</label><label><input id="big-shot" type="checkbox" checked> <i data-symbol="ad"></i>Big Shot Jinx</label><label><input id="unique-items" type="checkbox" checked> Unique items unless locked</label></div><div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div><details class="preset-notes"><summary>Preset details</summary><p>7 Ionic Spark, 2 Hitmaker, no consumables. Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
+<form id="settings"><div class="fields"><label>Duration (s)<input id="duration" type="number" min="1" max="120" value="20" required></label><label><span data-carry>Jinx</span> ★<select id="stars"><option value="1">1 star</option><option selected value="2">2 stars</option><option value="3">3 stars</option></select></label><label class="jinx-only"><i data-symbol="ad"></i> AD gift (s)<input id="gift" type="number" min="0" max="121" value="12" required></label><label>Tank preset<select id="hp-preset"><option value="3450">Geared Shyvana ★★</option><option value="1800">Base Shyvana ★★</option><option value="3750">Geared after cast</option><option value="">Custom</option></select></label></div><table class="target-grid"><thead><tr><td></td><th scope="col">Tank</th><th scope="col">Backline</th></tr></thead><tbody><tr><th scope="row"><i data-symbol="hp"></i>Max HP</th><td><input aria-label="Tank Max HP" id="tank-hp" type="number" min="1" max="100000" value="3450" required></td><td><input aria-label="Backline Max HP" id="back-hp" type="number" min="1" max="100000" value="1530" required></td></tr><tr><th scope="row"><i data-symbol="armor"></i>Armor</th><td><input aria-label="Tank Armor" id="tank-armor" type="number" min="0" max="1000" value="150" required></td><td><input aria-label="Backline Armor" id="back-armor" type="number" min="0" max="1000" value="40" required></td></tr><tr><th scope="row"><i data-symbol="durability"></i>Durability %</th><td><input aria-label="Tank Durability %" id="tank-dr" type="number" min="0" max="100" step="any" value="19" required></td><td><input aria-label="Backline Durability %" id="back-dr" type="number" min="0" max="100" step="any" value="0" required></td></tr></tbody></table><div class="toggles"><label><input id="ally-burn" type="checkbox" checked> <i data-symbol="burn"></i>Allied Burn</label><label><input id="sunder" type="checkbox"> <i data-symbol="sunder"></i>Allied Sunder</label><label class="jinx-only"><input id="big-shot" type="checkbox" checked> <i data-symbol="ad"></i>Big Shot Jinx</label><label class="vayne-only"><input type="checkbox" id="ricochet"> Include Trickshot bounce¹</label><label><input id="unique-items" type="checkbox" checked> Unique items unless locked</label></div><div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div><details class="preset-notes"><summary>Preset details</summary><p class="vayne-only" id="board-note"></p><p><span class="jinx-only">7 Ionic Spark, 2 Hitmaker, no consumables. </span> Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
 </details></form></details>
-<div class="box"><h2>Items on Jinx</h2>
-<div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
-<div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div><section class="unit-info box"><div class="unit-head"><img id="set-portrait" alt=""><div><h2>Jinx</h2><p>Attack Marksman · 4 cost</p></div></div><div class="tabs" id="unit-tabs">
+<div class="box"><h2>Items on <span data-carry>Jinx</span></h2>
+<button id="guide-build" class="vayne-only" type="button">Lock Academy build</button><div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
+<div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div><section class="unit-info box"><div class="unit-head"><img id="set-portrait" alt=""><div><h2 data-carry>Jinx</h2><p>Attack Marksman · 4 cost</p></div></div><div class="tabs" id="unit-tabs">
 <button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
-<div id="ability"><div class="spell-heading"><img id="ability-art" alt=""><div><h3>Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i>30 / 90 mana</div></div></div><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
+<div id="ability"><div class="spell-heading"><img id="ability-art" alt=""><div><h3 id="spell-name">Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i><span id="mana-text">30 / 90 mana</span></div></div></div><div class="jinx-only"><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
 <table class="scaling"><caption>Damage per missile</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody>
 <tr class="physical"><th><i data-symbol="ad"></i> AD</th><td>45</td><td>68</td><td>350</td></tr>
 <tr class="magic"><th><i data-symbol="ap"></i> AP</th><td>6</td><td>9</td><td>30</td></tr>
 <tr><th>Base total</th><td>51</td><td>77</td><td>380</td></tr></tbody></table>
-<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>2.24s cast · 2.22s mana lock</p></div>
+<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>2.24s cast · 2.22s mana lock</p></div><div class="vayne-only"><p>Empower the next <b>3 attacks</b>. Each hits for physical damage plus a share of the target’s max HP as true damage.</p><table class="scaling"><caption>Per empowered attack</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody id="vayne-scaling"></tbody></table><p>0.51–0.26s cast, scaling with attack speed. Tumble grants temporary durability.</p></div></div>
 <div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section></section>
 <section class="ranking"><div class="rank-title"><h2>Build rankings</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div></div>
 <div id="recommendation" class="hero-build" aria-live="polite"></div>
@@ -55,13 +56,32 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 </main><script type="application/json" id="data">__BUILD_DATA__</script>
 <script>
 __COMBAT_ENGINE__
-const {items, rules, unit, rows, symbols} = JSON.parse(document.getElementById('data').textContent);
+const {items, rules, unit:jinxUnit, vayne, rows, symbols} = JSON.parse(document.getElementById('data').textContent);
 const el = id => document.getElementById(id);
+const isVayne = new URLSearchParams(location.search).get('carry') === 'vayne';
+const unit = isVayne ? vayne : jinxUnit;
+const carry = isVayne ? 'Vayne' : 'Jinx';
+document.body.classList.toggle('vayne',isVayne);
+document.title = carry+' Item Lab · TFT Simulator';
+el(isVayne ? 'choose-vayne':'choose-jinx').setAttribute('aria-current','page');
+if (isVayne) {
+  document.querySelectorAll('[data-carry]').forEach(node => node.textContent = carry);
+  document.body.style.setProperty('--carry-art','url('+symbols['vayne-splash']+')');
+  el('trait-a').textContent='3 Rock'; el('trait-b').textContent='2 Trickshot';
+  el('spell-name').textContent='Darkest Hour'; el('mana-text').textContent='0 / 50 mana';
+  el('board-note').textContent = unit.board.champions.join(' · ')+'. Primary-target DPS by default. ¹Bounce estimates 22% attack damage on a second identical target, excluding secondary item procs. Cast interpolation, charge refresh, and empowered-hit crit behavior are modeled estimates.';
+  for (const [label,icon,values] of [['AD','ad',unit.board.physical_per_shot],['Max HP','hp',unit.board.health_fraction.map(x=>(100*x)+'%')]]) {
+    const tr = add(el('vayne-scaling'),'tr','',icon === 'ad' ? 'physical':'burn');
+    const th = add(tr,'th',''); appendSymbol(th,icon); th.append(label);
+    values.forEach(value=>add(tr,'td',value));
+  }
+}
 let target = 'tank';
 let slots = 3;
 let expanded = false;
 const locks = [];
-const common = ["Guinsoo's Rageblade","Last Whisper","Infinity Edge","Deathblade","Giant Slayer","Striker's Flail"];
+const common = isVayne ? [...unit.board.carry_items,"Infinity Edge","Deathblade","Giant Slayer"] : ["Guinsoo's Rageblade","Last Whisper","Infinity Edge","Deathblade","Giant Slayer","Striker's Flail"];
+el('guide-build').onclick = () => {locks.splice(0,locks.length,...unit.board.carry_items.map(name=>items.indexOf(name))); slots=3; render();};
 function icon(parent, i) {
   const image = add(parent, 'i', '', 'icon');
   image.setAttribute('aria-hidden','true');
@@ -118,7 +138,7 @@ function applySettings() {
   uniqueItems = el('unique-items').checked;
   fight = {seconds:+el('duration').value, stars:+el('stars').value,
     tankArmor:+el('tank-armor').value, backArmor:+el('back-armor').value,
-    tankHP:+el('tank-hp').value, backHP:+el('back-hp').value, alliedBurn:el('ally-burn').checked,
+    tankHP:+el('tank-hp').value, backHP:+el('back-hp').value, alliedBurn:el('ally-burn').checked, ricochet:isVayne && el('ricochet').checked,
     tankDurability:+el('tank-dr').value/100, backDurability:+el('back-dr').value/100,
     gift:+el('gift').value, sunder:el('sunder').checked, bigShot:el('big-shot').checked};
   el('switch').max = fight.seconds;
@@ -144,13 +164,13 @@ el('unit-tabs').onclick = event => {
 function appendSymbol(parent,key) {
   const img = document.createElement('img'); img.src=symbols[key]; img.alt=''; img.className='stat-icon'; parent.append(img);
 }
-el('set-portrait').src=symbols.jinx;
-el('ability-art').src=symbols.ability;
+el('set-portrait').src=isVayne ? symbols['vayne-portrait'] : symbols.jinx;
+el('ability-art').src=isVayne ? symbols['vayne-ability'] : symbols.ability;
 for(const marker of document.querySelectorAll('[data-symbol]')) appendSymbol(marker,marker.dataset.symbol);
 function showUnit() {
   const star = fight.stars-1;
   el('hero-stars').textContent = '★'.repeat(fight.stars);
-  el('hero-shot').hidden = !fight.bigShot;
+  el('hero-shot').hidden = isVayne || !fight.bigShot;
   el('stats-title').textContent = fight.stars+'-star base stats';
   const ad = [45,68,350][star], ap = [6,9,30][star];
   document.querySelectorAll('.scaling tr').forEach(row => [...row.cells].forEach((cell,i) =>
@@ -159,9 +179,9 @@ function showUnit() {
   el('ad-coefficient').textContent = ad;
   el('ap-coefficient').textContent = ap;
   el('stat-grid').replaceChildren();
-  const stats = {'Health':[850,1530,2754][star],'Mana':'30 / 90','Attack damage':[55,82.5,123.75][star],
+  const stats = {'Health':[850,1530,2754][star],'Mana':unit.start_mana+' / '+unit.max_mana,'Attack damage':unit.attack_damage*[1,1.5,2.25][star],
     'Ability power':100,'Armor':unit.armor,'Magic resist':unit.mr,'Attack speed':unit.attack_speed,
-    'Crit chance':'25%','Crit damage':'140%','Range':'4 hexes'};
+    'Crit chance':'25%','Crit damage':'140%','Range':isVayne ? '5 hexes' : '4 hexes'};
   const keys = ['hp','mana','ad','ap','armor','mr','as','crit-chance','crit-damage','range'];
   for (const [index,[label,value]] of Object.entries(stats).entries()) {
     const cell = add(el('stat-grid'),'div',''); add(cell,'dt',label); const dd = add(cell,'dd',''); appendSymbol(dd,keys[index]); dd.append(String(value));
@@ -236,11 +256,15 @@ function render() {
   add(total,'small',' DPS');
   const featured = add(hero,'div','','gear');
   (needed.length ? needed : winning).forEach(i => itemLabel(add(featured,'span',''),i));
-  if (!fight.alliedBurn && hasBurnItem(winning)) {
+  if (isVayne || (!fight.alliedBurn && hasBurnItem(winning))) {
     const parts = damagePerSecond(winning.map(i=>items[i]),rules,unit,config,true);
     const breakdown = add(hero,'div','','damage-split');
     appendSymbol(breakdown,'ad'); add(breakdown,'span',parts.physical.toFixed(1)+' physical DPS','physical');
-    appendSymbol(breakdown,'burn'); add(breakdown,'span',parts.burn.toFixed(1)+' true Burn DPS','burn');
+    if (isVayne) add(breakdown,'span',parts.nativeTrue.toFixed(1)+' ability true DPS','burn');
+    if (fight.ricochet) add(breakdown,'span',parts.ricochet.toFixed(1)+' bounce DPS');
+    if (!fight.alliedBurn && hasBurnItem(winning)) {
+      appendSymbol(breakdown,'burn'); add(breakdown,'span',parts.burn.toFixed(1)+' true Burn DPS','burn');
+    }
   }
   el('results').replaceChildren();
   for (const [rank,[indices,score]] of eligible.slice(0,5).entries()) {
@@ -250,7 +274,7 @@ function render() {
     indices.forEach(i => itemLabel(add(gear,'span',''),i));
     if (!fight.alliedBurn && hasBurnItem(indices)) {
       const split = damagePerSecond(indices.map(i=>items[i]),rules,unit,config,true);
-      add(gear,'small',split.physical.toFixed(1)+' physical + '+split.burn.toFixed(1)+' true Burn DPS','row-split');
+      add(gear,'small',split.burn.toFixed(1)+' DPS from Burn','row-split');
     }
     const metric = add(row,'strong',score.toFixed(1),'num');
     const bar = add(metric,'i','','dpsbar');
