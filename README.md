@@ -68,3 +68,21 @@ Red Buff and Morellonomicon refresh one 1%-max-HP true-damage Burn on attack or 
 Select **Vayne · Vayne Graves** or open the calculator with `?carry=vayne`. The preset uses TFT Academy’s main level-eight board and its three recommended items. The preset enables **Include Trickshot bounce** by default (Gnar and Vayne). Disable it for primary-target DPS, or pass `--no-ricochet` in Python. Combined DPS includes a 22% ricochet to a second identical target, excluding secondary item procs. Graves and Infernal Idol damage are outside Vayne’s personal DPS. Run `python rank.py --carry vayne --distinct` for the Python ranking.
 
 Darkest Hour replaces the next three attack hits with physical damage plus target-max-HP true damage. The model treats the empowered physical packet as an ability for Precision, blocks mana from all three empowered attacks, and assumes item regeneration also pauses until the third hit lands. It approximates the cast duration with inverse attack speed bounded below at 0.26s and uses the shared windup approximation. These are modeling assumptions. See [the board](https://tftacademy.com/tierlist/comps/set-19-vayne-graves) and [the ability and timings](https://tftflow.com/champions/set19/vayne).
+
+## Comp atlas
+
+The 19.2b home page groups the 40 comps visible on TFT Academy’s tier page. The guide feed also contains 17 other boards. Search covers all 57, and related guides are linked as board tabs. The selected carry defaults to the featured item holder; the Rock Idol, AP Juggs (Kayle) and Dig On This Jazz pages open on an itemized damage dealer. Each page also offers other itemized carries from its final board.
+
+Build with `python build_site.py`. Keep `index.html`, `carry.html` and `rank-worker.js` together. Existing Jinx and Vayne links still open their detailed calculators. All scoring runs in the browser. From a checkout with Node installed, the following reproduces the atlas ranking for an Academy board.
+
+```sh
+node atlas.cjs set-19-samira-qiyana DA_Qiyana19 3 20 2
+node tests/test_atlas.cjs
+node audit_atlas.cjs
+```
+
+The last command refreshes the four three-item scenarios for every selectable carry. Rebuild the site afterward. The “Within 5% of Academy” filter compares the default three-item DPS winner with the guide's three items. “Review first” includes hero kits, incomplete trios, gaps of 20% or more, and cases where every alternate scenario changed the winner. Rankings use completed items plus compulsory board emblems. Defensive value, target deaths, utility and artifacts can change actual placement.
+
+Board, unit and scaling data live in `data/19.2b/academy.json`. To import another snapshot of this set, run `python import_academy.py PATH` with lxml installed. The directory layout is described at the top of the importer. Refresh the portrait strip if champion IDs change. The source snapshot comes from TFT Academy's guide feed and guide tabs; unit stats and scaling come from TFT Tools, with Riot patch overrides. The general model has distinct kits, role mana, board breakpoints, and a 0.1-second combat clock. Timing, AoE coverage and item effects are approximations. The established Jinx/Ionic and Vayne/Graves pages retain their event engine. Hero and specialist mechanics that need in-game confirmation are called out on their pages.
+
+[Academy tier list](https://tftacademy.com/tierlist/comps) · [Unit data](https://tft.tools/info/units) · [Trait data](https://tft.tools/info/traits) · [Riot 19.2 notes](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/)
