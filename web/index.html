@@ -26,6 +26,7 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 @media(max-width:650px){.setup .unit-info{order:4}.layout{display:grid}.setup{display:contents}.ranking{grid-row:4}.setup .unit-info{grid-row:5}#stat-grid{grid-template-columns:1fr 1fr}}
 .row-split{flex-basis:100%;color:var(--muted)}
 .target-line{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;font-size:.88rem;margin-top:.65rem}.target-line strong{color:var(--muted)}.target-stat{white-space:nowrap;font-variant-numeric:tabular-nums}.target-stat img{margin:0}.spell-heading{display:flex;align-items:center;gap:.65rem;margin-top:.8rem}.spell-heading h3{margin:0}.spell-heading>img{width:40px;height:40px;border:1px solid #896b99;border-radius:5px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.target-grid{width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0 .5rem;font-size:.86rem}.target-grid th:first-child{width:42%;text-align:left}.target-grid th{font-weight:600;color:var(--muted)}.target-grid td,.target-grid th{padding:.25rem}.target-grid input{width:100%;min-width:0;background:#15151e;border:1px solid var(--edge);border-radius:5px;color:var(--text);padding:.4rem}.target-grid .stat-icon,.toggles .stat-icon{width:1.12em;height:1.12em}.toggles{display:grid;gap:.3rem}.toggles label{display:flex;align-items:center;gap:.25rem;margin:0}.settings .preset-notes{margin-top:.8rem}.settings .preset-notes summary{font-size:.83rem;color:var(--muted);font-weight:500}.target-line{gap:.55rem}
 </style>
 <header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small id="hero-stars">★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span id="hero-shot">Big Shot</span></div></div></header>
 <main><div class="layout">
@@ -34,32 +35,19 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 <button data-target="tank" aria-pressed="true">Tank</button><button data-target="mixed" aria-pressed="false">Tank then backline</button><button data-target="backline" aria-pressed="false">Backline only</button></div>
 <label id="timing" hidden>Switch target after <input id="switch" type="number" min="1" max="20" value="10" required> seconds</label><div id="description" aria-live="polite"></div></div>
 <details class="box settings"><summary>Fight assumptions <span id="fight-summary"></span></summary>
-<form id="settings"><div class="fields">
-<label>Battle length (seconds)<input id="duration" type="number" min="1" max="120" value="20" required></label>
-<label>Jinx star level<select id="stars"><option value="1">1 star</option><option selected value="2">2 stars</option><option value="3">3 stars</option></select></label>
-<label>Tank armor<input id="tank-armor" type="number" min="0" max="1000" value="150" required></label>
-<label>Backline armor<input id="back-armor" type="number" min="0" max="1000" value="40" required></label>
-<label>Tank preset<select id="hp-preset"><option value="3450">Geared Shyvana ★★</option><option value="1800">Base Shyvana ★★</option><option value="3750">Geared after cast¹</option><option value="">Custom</option></select></label>
-<label>Tank max HP<input id="tank-hp" type="number" min="1" max="100000" value="3450" required></label>
-<label>Backline max HP<input id="back-hp" type="number" min="1" max="100000" value="1530" required></label>
-<label>Tank durability (%)<input id="tank-dr" type="number" min="0" max="100" step="any" value="19" required></label>
-<label>Backline durability (%)<input id="back-dr" type="number" min="0" max="100" step="any" value="0" required></label>
-<label>AD gift at (seconds)<input id="gift" type="number" min="0" max="121" value="12" required></label></div>
-<label><input id="unique-items" type="checkbox" checked> Only suggest duplicate items when I lock extra copies</label>
-<label><input id="ally-burn" type="checkbox" checked> Ally already maintains 1% Burn</label><label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
-<p>7 Ionic Spark, 2 Hitmaker, no consumables. Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. ¹After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
-<div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div></form></details>
-<section class="unit-info box"><div class="unit-head"><img id="set-portrait" alt=""><div><h2>Jinx</h2><p>Attack Marksman · 4 cost</p></div></div><div class="tabs" id="unit-tabs">
+<form id="settings"><div class="fields"><label>Duration (s)<input id="duration" type="number" min="1" max="120" value="20" required></label><label>Jinx ★<select id="stars"><option value="1">1 star</option><option selected value="2">2 stars</option><option value="3">3 stars</option></select></label><label><i data-symbol="ad"></i> AD gift (s)<input id="gift" type="number" min="0" max="121" value="12" required></label><label>Tank preset<select id="hp-preset"><option value="3450">Geared Shyvana ★★</option><option value="1800">Base Shyvana ★★</option><option value="3750">Geared after cast</option><option value="">Custom</option></select></label></div><table class="target-grid"><thead><tr><td></td><th scope="col">Tank</th><th scope="col">Backline</th></tr></thead><tbody><tr><th scope="row"><i data-symbol="hp"></i>Max HP</th><td><input aria-label="Tank Max HP" id="tank-hp" type="number" min="1" max="100000" value="3450" required></td><td><input aria-label="Backline Max HP" id="back-hp" type="number" min="1" max="100000" value="1530" required></td></tr><tr><th scope="row"><i data-symbol="armor"></i>Armor</th><td><input aria-label="Tank Armor" id="tank-armor" type="number" min="0" max="1000" value="150" required></td><td><input aria-label="Backline Armor" id="back-armor" type="number" min="0" max="1000" value="40" required></td></tr><tr><th scope="row"><i data-symbol="durability"></i>Durability %</th><td><input aria-label="Tank Durability %" id="tank-dr" type="number" min="0" max="100" step="any" value="19" required></td><td><input aria-label="Backline Durability %" id="back-dr" type="number" min="0" max="100" step="any" value="0" required></td></tr></tbody></table><div class="toggles"><label><input id="ally-burn" type="checkbox" checked> <i data-symbol="burn"></i>Allied Burn</label><label><input id="sunder" type="checkbox"> <i data-symbol="sunder"></i>Allied Sunder</label><label><input id="big-shot" type="checkbox" checked> <i data-symbol="ad"></i>Big Shot Jinx</label><label><input id="unique-items" type="checkbox" checked> Unique items unless locked</label></div><div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div><details class="preset-notes"><summary>Preset details</summary><p>7 Ionic Spark, 2 Hitmaker, no consumables. Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
+</details></form></details>
+<div class="box"><h2>Items on Jinx</h2>
+<div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
+<div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div><section class="unit-info box"><div class="unit-head"><img id="set-portrait" alt=""><div><h2>Jinx</h2><p>Attack Marksman · 4 cost</p></div></div><div class="tabs" id="unit-tabs">
 <button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
 <div id="ability"><div class="spell-heading"><img id="ability-art" alt=""><div><h3>Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i>30 / 90 mana</div></div></div><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
 <table class="scaling"><caption>Damage per missile</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody>
 <tr class="physical"><th><i data-symbol="ad"></i> AD</th><td>45</td><td>68</td><td>350</td></tr>
 <tr class="magic"><th><i data-symbol="ap"></i> AP</th><td>6</td><td>9</td><td>30</td></tr>
 <tr><th>Base total</th><td>51</td><td>77</td><td>380</td></tr></tbody></table>
-<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>Both start at 100%. At 120% AD, use 1.2 for AD.</p><p>2.24s cast · 2.22s mana lock</p></div>
-<div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section><div class="box"><h2>Items on Jinx</h2>
-<div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
-<div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div></section>
+<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>2.24s cast · 2.22s mana lock</p></div>
+<div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section></section>
 <section class="ranking"><div class="rank-title"><h2>Build rankings</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div></div>
 <div id="recommendation" class="hero-build" aria-live="polite"></div>
 <div class="result-head"><span>#</span><span>Build</span><span class="num">DPS</span><span class="num">Gap</span></div><div id="results" aria-label="Ranked builds"></div>
@@ -206,10 +194,10 @@ function render() {
   el('fight-summary').textContent = fight.seconds+'s · '+fight.stars+'★';
   const description = el('description');
   description.replaceChildren();
-  function targetLine(label, armor, hp, time) {
+  function targetLine(label, armor, hp, durability, time) {
     const line = add(description,'div','','target-line');
     add(line,'strong',label+' · '+time+'s');
-    for (const [key,value,title] of [['armor',armor,'Armor'],['hp',hp,'Max HP']]) {
+    for (const [key,value,title] of [['armor',armor,'Armor'],['hp',hp,'Max HP'],['durability',Math.round(durability*10000)/100+'%','Durability']]) {
       const stat = add(line,'span','','target-stat');
       stat.append(value.toLocaleString()+' ');
       appendSymbol(stat,key);
@@ -217,8 +205,8 @@ function render() {
       add(stat,'span',' '+title,'sr-only');
     }
   }
-  if (target !== 'backline') targetLine('Tank',fight.tankArmor,fight.tankHP,mixed ? switchAt : fight.seconds);
-  if (target !== 'tank') targetLine('Backline',fight.backArmor,fight.backHP,mixed ? fight.seconds-switchAt : fight.seconds);
+  if (target !== 'backline') targetLine('Tank',fight.tankArmor,fight.tankHP,fight.tankDurability,mixed ? switchAt : fight.seconds);
+  if (target !== 'tank') targetLine('Backline',fight.backArmor,fight.backHP,fight.backDurability,mixed ? fight.seconds-switchAt : fight.seconds);
   const config = {...fight,target,switchAt};
   const key = JSON.stringify(config);
   if (scoreCache.key !== key) {scoreCache = new Map(); scoreCache.key = key;}
