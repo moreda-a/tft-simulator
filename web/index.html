@@ -21,23 +21,38 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 @media(max-width:860px){.layout{grid-template-columns:245px minmax(0,1fr);gap:12px}.picks{grid-template-columns:1fr}.rankrow .gear{display:grid}.banner{padding-top:22px;padding-bottom:23px}}
 @media(max-width:650px){.layout{display:flex;flex-direction:column}.setup,.ranking{width:100%}.setup{gap:8px}.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.pick{font-size:.79rem}.box{padding:12px}.rankrow .gear{display:flex}.rankrow .gear>span{font-size:.8rem}header{margin-bottom:12px}header:before{background-size:auto,auto 170%;background-position:center,right 25%}.result-head,.rankrow{grid-template-columns:1.1rem 1fr 3.8rem 3.2rem}.hero-build{padding:12px}.rank-title h2{font-size:1.25rem}.rank-title .tabs{gap:.2rem}}
 @media(max-width:380px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.settings{margin:0}.settings summary{font-weight:700;color:var(--text)}.settings summary span{float:right;color:var(--mint)}.fields,#stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.fields label{font-size:.85rem}.fields input,.fields select,#switch{width:100%;padding:.42rem;background:#15151e;color:var(--text);border:1px solid var(--edge);border-radius:4px}.fields label input,.fields label select{display:block;margin-top:.2rem}#switch{width:4.5rem}.unit-info{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--edge)}.unit-info h3{font-size:1.02rem;margin-top:.85rem}.unit-info p{max-width:65ch}#stat-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#stat-grid div{padding:.5rem;border:1px solid var(--edge);border-radius:5px}dt{font-size:.84rem;color:var(--muted)}dd{margin:0;font-weight:650}
 </style>
-<header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small>★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span>Big Shot</span></div></div></header>
+<header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small id="hero-stars">★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span id="hero-shot">Big Shot</span></div></div></header>
 <main><div class="layout">
 <section class="setup" aria-label="Fight setup">
 <div class="box"><h2>Target scenario</h2><div class="tabs" id="targets">
 <button data-target="tank" aria-pressed="true">Tank</button><button data-target="mixed" aria-pressed="false">Tank then backline</button><button data-target="backline" aria-pressed="false">Backline only</button></div>
-<label id="timing" hidden>Switch target after <select id="switch"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option></select></label><p id="description"></p></div>
+<label id="timing" hidden>Switch target after <input id="switch" type="number" min="1" max="20" value="10" required> seconds</label><p id="description"></p></div>
+<details class="box settings"><summary>Fight assumptions <span id="fight-summary"></span></summary>
+<form id="settings"><div class="fields">
+<label>Battle length (seconds)<input id="duration" type="number" min="1" max="120" value="20" required></label>
+<label>Jinx star level<select id="stars"><option value="1">1 star</option><option selected value="2">2 stars</option><option value="3">3 stars</option></select></label>
+<label>Tank armor<input id="tank-armor" type="number" min="0" max="1000" value="150" required></label>
+<label>Backline armor<input id="back-armor" type="number" min="0" max="1000" value="40" required></label>
+<label>AD gift at (seconds)<input id="gift" type="number" min="0" max="121" value="12" required></label></div>
+<label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
+<p>7 Ionic Spark, 2 Hitmaker, no consumables. Targets survive until the switch or fight end.</p>
+<div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div></form></details>
 <div class="box"><h2>Items on Jinx</h2>
 <div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
 <div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div></section>
 <section class="ranking"><div class="rank-title"><h2>Build rankings</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div></div>
 <div id="recommendation" class="hero-build" aria-live="polite"></div>
 <div class="result-head"><span>#</span><span>Build</span><span class="num">DPS</span><span class="num">Gap</span></div><div id="results" aria-label="Ranked builds"></div>
-<details><summary>Fight assumptions</summary><p>20 seconds of uninterrupted attacks. Seven Ionic Spark, two Hitmaker, Big Shot Jinx. Personal AD gift at 12 seconds. No allied Sunder or consumables. The tank has 150 armor and activates Giant Slayer’s tank bonus. The backliner has 40 armor. Both are fixed targets until the selected switch or fight end.</p><p>At the switch, subsequent hits land on the backliner. Jinx keeps mana, attack progress, stacks, and pending missiles. Last Whisper must apply Sunder again. Scores are expected personal DPS. Shields, target deaths, and teammate damage are outside this calculation.</p></details></section></div>
+<section class="unit-info"><h2>Jinx · Attack Marksman</h2><div class="tabs" id="unit-tabs">
+<button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
+<div id="ability"><h3>Boom Boom POW POW</h3><p>Fire 16 missiles, plus one for every 35% bonus attack speed. Each missile deals physical damage to a nearby enemy.</p><p id="spell-damage"></p><p>30 / 90 mana · 2.24s cast · 2.22s mana lock</p></div>
+<div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section></section></div>
 </main><script type="application/json" id="data">__BUILD_DATA__</script>
 <script>
-const {items, scenarios, rows} = JSON.parse(document.getElementById('data').textContent);
+__COMBAT_ENGINE__
+const {items, rules, unit, rows} = JSON.parse(document.getElementById('data').textContent);
 const el = id => document.getElementById(id);
 let target = 'tank';
 let slots = 3;
@@ -93,7 +108,45 @@ el('targets').addEventListener('click', event => {
   for (const button of el('targets').children) button.setAttribute('aria-pressed', String(button.dataset.target === target));
   render();
 });
-el('switch').onchange = render;
+let fight;
+let scoreCache = new Map();
+function applySettings() {
+  fight = {seconds:+el('duration').value, stars:+el('stars').value,
+    tankArmor:+el('tank-armor').value, backArmor:+el('back-armor').value,
+    gift:+el('gift').value, sunder:el('sunder').checked, bigShot:el('big-shot').checked};
+  el('switch').max = fight.seconds;
+  el('switch').value = Math.min(+el('switch').value || 10,fight.seconds);
+  render();
+}
+el('settings').onsubmit = event => {event.preventDefault(); applySettings();};
+el('reset-fight').onclick = () => {el('settings').reset(); el('switch').value=10; applySettings();};
+el('switch').onchange = () => {
+  if (!el('switch').reportValidity()) return;
+  render();
+};
+el('unit-tabs').onclick = event => {
+  const panel = event.target.dataset.panel;
+  if (!panel) return;
+  for (const b of el('unit-tabs').children) {
+    const active = b.dataset.panel === panel;
+    b.setAttribute('aria-pressed',String(active)); el(b.dataset.panel).hidden = !active;
+  }
+};
+function showUnit() {
+  const star = fight.stars-1;
+  el('hero-stars').textContent = '★'.repeat(fight.stars);
+  el('hero-shot').hidden = !fight.bigShot;
+  el('stats-title').textContent = fight.stars+'-star base stats';
+  const ad = [45,68,350][star], ap = [6,9,30][star];
+  el('spell-damage').textContent = 'At '+fight.stars+'★, each missile deals '+(ad+ap)+' base damage ('+ad+' scaled by AD + '+ap+' scaled by AP).';
+  el('stat-grid').replaceChildren();
+  const stats = {'Health':[850,1530,2754][star],'Mana':'30 / 90','Attack damage':[55,82.5,123.75][star],
+    'Ability power':100,'Armor':unit.armor,'Magic resist':unit.mr,'Attack speed':unit.attack_speed,
+    'Crit chance':'25%','Crit damage':'140%','Range':'4 hexes'};
+  for (const [label,value] of Object.entries(stats)) {
+    const cell = add(el('stat-grid'),'div',''); add(cell,'dt',label); add(cell,'dd',value);
+  }
+}
 function matches(indices, locks) {
   const remaining = indices.slice();
   for (const item of locks) {
@@ -113,10 +166,14 @@ function add(parent, tag, value, className) {
 function render() {
   const mixed = target === 'mixed';
   el('timing').hidden = !mixed;
-  const seconds = el('switch').value;
-  el('description').textContent = mixed ? '150 armor for ' + seconds + 's, then 40 armor for ' + (20-seconds) + 's.' :
-    target === 'tank' ? '150 armor · Gargoyle Shyvana with five attackers.' : '40 armor · non-tank carry.';
-  const scenario = scenarios.indexOf(mixed ? 'mixed' + seconds : target);
+  const switchAt = Math.min(fight.seconds,Math.max(1,+el('switch').value || 1));
+  el('fight-summary').textContent = fight.seconds+'s · '+fight.stars+'★';
+  el('description').textContent = mixed ? fight.tankArmor+' armor for '+switchAt+'s, then '+fight.backArmor+' armor for '+(fight.seconds-switchAt)+'s.' :
+    (target === 'tank' ? fight.tankArmor+' armor · tank' : fight.backArmor+' armor · backliner')+' · '+fight.seconds+' seconds.';
+  const config = {...fight,target,switchAt};
+  const key = JSON.stringify(config);
+  if (scoreCache.key !== key) {scoreCache = new Map(); scoreCache.key = key;}
+  showUnit();
   picker();
   el('sizes').replaceChildren();
   for (let count=1; count<=3; count++) {
@@ -125,9 +182,12 @@ function render() {
     button.setAttribute('aria-pressed',String(slots === count));
     button.onclick = () => {slots=count; render(); el('sizes').children[count-1].focus();};
   }
-  const eligible = rows.filter(([indices]) => indices.length === slots && matches(indices,locks))
-    .sort((a,b) => b[1][scenario]-a[1][scenario]);
-  const [winning, scores] = eligible[0];
+  const eligible = rows.filter(indices => indices.length === slots && matches(indices,locks))
+    .map(indices => {
+      if (!scoreCache.has(indices)) scoreCache.set(indices, damagePerSecond(indices.map(i => items[i]),rules,unit,config));
+      return [indices,scoreCache.get(indices)];
+    }).sort((a,b) => b[1]-a[1]);
+  const [winning, bestScore] = eligible[0];
   const needed = winning.slice();
   locks.forEach(i => needed.splice(needed.indexOf(i),1));
   const hero = el('recommendation');
@@ -135,22 +195,22 @@ function render() {
   const title = needed.length === 1 ? 'Best next item' : needed.length ? 'Best additions' : 'Your locked build';
   const summary = add(hero,'div','','hero-summary');
   add(summary,'h3',locks.length ? title : 'Top build');
-  const total = add(summary,'strong',scores[scenario].toFixed(1));
+  const total = add(summary,'strong',bestScore.toFixed(1));
   add(total,'small',' DPS');
   const featured = add(hero,'div','','gear');
   (needed.length ? needed : winning).forEach(i => itemLabel(add(featured,'span',''),i));
   el('results').replaceChildren();
-  for (const [rank,[indices,values]] of eligible.slice(0,5).entries()) {
+  for (const [rank,[indices,score]] of eligible.slice(0,5).entries()) {
     const row = add(el('results'),'div','','rankrow');
     add(row,'span',String(rank + 1),'rank');
     const gear = add(row,'div','','gear');
     indices.forEach(i => itemLabel(add(gear,'span',''),i));
-    const metric = add(row,'strong',values[scenario].toFixed(1),'num');
+    const metric = add(row,'strong',score.toFixed(1),'num');
     const bar = add(metric,'i','','dpsbar');
-    bar.style.width = 100 * values[scenario]/scores[scenario] + '%';
-    const gap = 100*(scores[scenario]-values[scenario])/scores[scenario];
+    bar.style.width = 100 * score/bestScore + '%';
+    const gap = 100*(bestScore-score)/bestScore;
     add(row,'span',rank === 0 ? 'Best' : '−'+gap.toFixed(1)+'%','num '+(rank === 0 ? 'best':'gap'));
   }
 }
-render();
+applySettings();
 </script></html>

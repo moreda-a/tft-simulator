@@ -5,29 +5,18 @@ import itertools
 import json
 from pathlib import Path
 
-from simulator import Build, Fight, ITEMS, simulate
+from simulator import ITEMS, JINX
 
 ROOT = Path(__file__).resolve().parent
-SCENARIOS = {
-    "tank": Fight(armor=150),
-    "mixed5": Fight(armor=150, switch_second=5),
-    "mixed10": Fight(armor=150, switch_second=10),
-    "mixed15": Fight(armor=150, switch_second=15),
-    "backline": Fight(armor=40, tank=False),
-}
-
-
 def build_site(output):
     items = sorted(ITEMS)
     rows = []
     for slots in (1, 2, 3):
         for indices in itertools.combinations_with_replacement(range(len(items)), slots):
-            build = Build([items[i] for i in indices])
-            scores = [round(simulate(build, fight).damage / fight.seconds, 5)
-                      for fight in SCENARIOS.values()]
-            rows.append([indices, scores])
-    data = {"items": items, "scenarios": list(SCENARIOS), "rows": rows}
-    template = (ROOT / "web/index.html").read_text()
+            rows.append(indices)
+    data = {"items": items, "rules": ITEMS, "unit": JINX, "rows": rows}
+    template = (ROOT / "web/index.html").read_text().replace(
+        "__COMBAT_ENGINE__", (ROOT / "web/combat.js").read_text())
     for token, asset in [("__ITEM_ICONS__", "item-icons.webp"), ("__SPLASH__", "jinx-splash.webp")]:
         encoded = base64.b64encode((ROOT / "web" / asset).read_bytes()).decode("ascii")
         template = template.replace(token, "data:image/webp;base64," + encoded)
