@@ -17,7 +17,6 @@ function damagePerSecond(names, rules, unit, f, breakdown = false) {
   const adStart = (vayne ? 1 : 1.12 + 0.2*f.bigShot) + stats.ad + 0.36*n('Hand Of Justice') + 0.1*n('Adaptive Helm');
   const apStart = 100 + stats.ap + 36*n('Hand Of Justice') + 10*n('Adaptive Helm');
   const perHit = adaptive*(10 + 5*n('Spear of Shojin') + (2+2*chance)*n("Nashor's Tooth"));
-  const regen = stats.regen*adaptive;
   const ramp = 0.07*n("Guinsoo's Rageblade") + 0.03*n('Quicksilver');
   const kraken = n("Kraken's Fury"), titan = n("Titan's Resolve"), flail = n("Striker's Flail");
   const baseAD = unit.attack_damage * [1,1.5,2.25][f.stars-1];
@@ -34,6 +33,7 @@ function damagePerSecond(names, rules, unit, f, breakdown = false) {
   }
   let empowered = 0, trueDamage = 0, ricochet = 0;
   while (last < f.seconds-1e-10) {
+    const regen = empowered ? 0 : stats.regen*adaptive;
     const speed = speedAt(last);
     const nextAttack = Math.max(last,busy) + Math.max(0,1-progress)/speed;
     const ready = Math.max(busy,castAllowed);
@@ -69,7 +69,7 @@ function damagePerSecond(names, rules, unit, f, breakdown = false) {
     const hit = progress >= 1-1e-9 && t+1e-9 >= busy;
     if (hit) {
       progress -= 1; attacks++;
-      if (t+1e-9 >= unlock) mana += perHit;
+      if (!empowered && t+1e-9 >= unlock) mana += perHit;
       castAllowed = t+0.24/speed;
       let physicalHit = baseAD*ad*multiplier*crit;
       let trueHit = 0;

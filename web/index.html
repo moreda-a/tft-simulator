@@ -47,7 +47,7 @@ body:not(.vayne) .vayne-only,body.vayne .jinx-only{display:none!important}.banne
 <tr class="physical"><th><i data-symbol="ad"></i> AD</th><td>45</td><td>68</td><td>350</td></tr>
 <tr class="magic"><th><i data-symbol="ap"></i> AP</th><td>6</td><td>9</td><td>30</td></tr>
 <tr><th>Base total</th><td>51</td><td>77</td><td>380</td></tr></tbody></table>
-<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>2.24s cast · 2.22s mana lock</p></div><div class="vayne-only"><p>Empower the next <b>3 attacks</b>. Each hits for physical damage plus a share of the target’s max HP as true damage.</p><table class="scaling"><caption>Per empowered attack</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody id="vayne-scaling"></tbody></table><p>0.51–0.26s cast, scaling with attack speed. Tumble grants temporary durability.</p></div></div>
+<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>2.24s cast · 2.22s mana lock</p></div><div class="vayne-only"><p>Empower the next <b>3 attacks</b>. Each hits for physical damage plus a share of the target’s max HP as true damage.</p><table class="scaling"><caption>Per empowered attack</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody id="vayne-scaling"></tbody></table><p>0.51–0.26s cast, scaling with attack speed. Mana stays locked through shot three. Tumble grants temporary durability.</p></div></div>
 <div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section></section>
 <section class="ranking"><div class="rank-title"><h2>Build rankings</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div></div>
 <div id="recommendation" class="hero-build" aria-live="polite"></div>
@@ -69,7 +69,7 @@ if (isVayne) {
   document.body.style.setProperty('--carry-art','url('+symbols['vayne-splash']+')');
   el('trait-a').textContent='3 Rock'; el('trait-b').textContent='2 Trickshot';
   el('spell-name').textContent='Darkest Hour'; el('mana-text').textContent='0 / 50 mana';
-  el('board-note').textContent = unit.board.champions.join(' · ')+'. Primary-target DPS by default. ¹Bounce estimates 22% attack damage on a second identical target, excluding secondary item procs. Cast interpolation, charge refresh, and empowered-hit crit behavior are modeled estimates.';
+  el('board-note').textContent = unit.board.champions.join(' · ')+'. Primary-target DPS by default. ¹Bounce estimates 22% attack damage on a second identical target, excluding secondary item procs. Cast interpolation and empowered-hit crit behavior are modeled estimates.';
   for (const [label,icon,values] of [['AD','ad',unit.board.physical_per_shot],['Max HP','hp',unit.board.health_fraction.map(x=>(100*x)+'%')]]) {
     const tr = add(el('vayne-scaling'),'tr','',icon === 'ad' ? 'physical':'burn');
     const th = add(tr,'th',''); appendSymbol(th,icon); th.append(label);
