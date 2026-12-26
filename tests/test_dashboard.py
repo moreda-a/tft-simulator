@@ -21,9 +21,12 @@ class DashboardTests(unittest.TestCase):
             switch = rng.randint(1, seconds)
             config = dict(target=target, seconds=seconds, switchAt=switch, stars=rng.randint(1, 3),
                           gift=rng.randint(0, 30), tankArmor=150, backArmor=40,
+                          tankHP=rng.randint(1000, 7000), backHP=1530, alliedBurn=i%4==0,
+                          tankDurability=0.19, backDurability=0.05,
                           bigShot=rng.choice([False, True]), sunder=rng.choice([False, True]))
             fight = Fight(seconds=seconds, armor=40 if target == "backline" else 150,
-                          tank=target != "backline", switch_second=switch if target == "mixed" else None,
+                          tank_health=config["tankHP"], backline_health=config["backHP"], allied_burn=config["alliedBurn"],
+                          tank_durability=.19, backline_durability=.05, tank=target != "backline", switch_second=switch if target == "mixed" else None,
                           backline_armor=40, stars=config["stars"], gift_second=config["gift"],
                           big_shot=config["bigShot"], allied_sunder=config["sunder"])
             cases.append([names, config])

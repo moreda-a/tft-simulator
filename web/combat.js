@@ -1,5 +1,5 @@
 // Event clock shared by the standalone dashboard and its Python parity tests.
-function damagePerSecond(names, rules, unit, f) {
+function damagePerSecond(names, rules, unit, f, breakdown = false) {
   const stats = {ad:0, ap:0, speed:0, crit:0, amp:0, regen:0};
   const copies = {};
   for (const name of names) {
@@ -24,6 +24,8 @@ function damagePerSecond(names, rules, unit, f) {
   let attacks = 0, progress = 0.84, busy = 0, unlock = 0, castAllowed = 0;
   let last = 0, sunderUntil = 0, switched = false, damage = 0, critMass = 0;
   const missiles = [], crits = [];
+  const duration = n("Morellonomicon") ? 10 : n("Red Buff") ? 5 : 0;
+  let nextTick = Infinity, burnEnd = 0, burnDamage = 0;
   function speedAt(time) {
     const sec = Math.floor(time+1e-10);
     return Math.min(5,unit.attack_speed*(1+stats.speed+ramp*sec+0.07*Math.floor(sec/4)+0.15*kraken*(attacks>=15)));
@@ -43,10 +45,20 @@ function damagePerSecond(names, rules, unit, f) {
     const stacks = 0.02*titan*Math.min(25,attacks);
     const ad = (adStart + 0.25*(t>=f.gift) + stacks + 0.035*kraken*Math.min(15,attacks))*(1+0.15*n('Deathblade'));
     const ap = (apStart + 100*stacks + 20*n("Archangel's Staff")*Math.floor(t/5))*(1+0.15*n("Rabadon's Deathcap"));
-    if (f.target === 'mixed' && !switched && t >= f.switchAt) {switched = true; sunderUntil = 0;}
+    while (nextTick <= Math.min(t,burnEnd)+1e-9) {
+      if (switched || f.target !== 'mixed' || nextTick < f.switchAt) {
+        const hp = f.target !== 'backline' && !switched ? (f.tankHP ?? 3450) : (f.backHP ?? 1530);
+        burnDamage += 0.01*hp;
+      }
+      nextTick++;
+    }
+    if (f.target === 'mixed' && !switched && t >= f.switchAt) {
+      switched = true; sunderUntil = 0; nextTick = Infinity; burnEnd = 0;
+    }
     const tank = f.target !== 'backline' && !switched;
     const armor = (tank ? f.tankArmor : f.backArmor)*(f.sunder || t<sunderUntil ? 0.7 : 1);
-    const multiplier = (1+stats.amp+0.15*n('Giant Slayer')*tank+0.05*flail*Math.min(4,critMass))*100/(100+armor);
+    const durability = (tank ? f.tankDurability : f.backDurability) || 0;
+    const multiplier = (1-durability)* (1+stats.amp+0.15*n('Giant Slayer')*tank+0.05*flail*Math.min(4,critMass))*100/(100+armor);
     let count = 0, proc = 0;
     while (missiles.length && missiles[0] <= t+1e-8) {missiles.shift(); count++;}
     damage += count*(missileAD*ad+missileAP*ap/100)*multiplier*(precision ? crit : 1);
@@ -58,6 +70,10 @@ function damagePerSecond(names, rules, unit, f) {
       castAllowed = t+0.24/speed;
       damage += baseAD*ad*multiplier*crit; proc += chance;
     }
+    if ((hit || count) && duration && !f.alliedBurn) {
+      if (t > burnEnd+1e-9 || nextTick === Infinity) nextTick = t+1;
+      burnEnd = t+duration;
+    }
     if ((hit || count) && n('Last Whisper')) sunderUntil = t+3;
     if (flail && proc) {crits.push([t,proc]); critMass += proc;}
     if (mana >= unit.max_mana-1e-8 && t+1e-9 >= Math.max(busy,castAllowed)) {
@@ -68,5 +84,6 @@ function damagePerSecond(names, rules, unit, f) {
     }
     last = t;
   }
-  return damage/f.seconds;
+  if (breakdown) return {physical:damage/f.seconds, burn:burnDamage/f.seconds};
+  return (damage+burnDamage)/f.seconds;
 }

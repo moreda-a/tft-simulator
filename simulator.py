@@ -25,7 +25,17 @@ class Fight:
     switch_second: float | None = None
     backline_armor: float = 40
 
+    tank_health: float = 3450
+    backline_health: float = 1530
+    tank_durability: float = 0
+    backline_durability: float = 0
+    allied_burn: bool = False
+
     def __post_init__(self):
+        if min(self.tank_health, self.backline_health) <= 0:
+            raise ValueError("Maximum health must be positive")
+        if not all(0 <= x <= 1 for x in (self.tank_durability, self.backline_durability)):
+            raise ValueError("Durability must be between zero and one")
         if self.backline_armor < 0 or (self.switch_second is not None and not 0 <= self.switch_second <= self.seconds):
             raise ValueError("Invalid backline armor or switch time")
         if self.stars not in (1, 2, 3) or self.seconds <= 0 or self.armor < 0:
@@ -37,6 +47,7 @@ class Fight:
 @dataclass
 class Result:
     damage: float = 0
+    burn_damage: float = 0
     attacks: int = 0
     casts: int = 0
     missiles: int = 0
@@ -86,6 +97,8 @@ def simulate(build, fight=Fight(), trace=False):
     busy_until = mana_unlock = cast_allowed = sunder_until = 0.0
     last = 0.0
     switched = False
+    burn_duration = 10 if c["Morellonomicon"] else 5 if c["Red Buff"] else 0
+    next_tick, burn_end = math.inf, 0.0
     def attack_speed(at):
         whole_seconds = math.floor(at+1e-10)
         speed_bonus = (s["speed"] + speed_per_sec*whole_seconds + 0.07*(whole_seconds//4)
@@ -116,13 +129,26 @@ def simulate(build, fight=Fight(), trace=False):
         ad = (starting_ad + 0.25*(t >= fight.gift_second) + titan_bonus
               + 0.035*kraken*min(15, result.attacks))*(1+0.15*c["Deathblade"])
         ap = (starting_ap + 100*titan_bonus + 20*c["Archangel's Staff"]*int(t//5))*(1+0.15*c["Rabadon's Deathcap"])
+        # Resolve completed one-second ticks before the next hit refreshes Burn.
+        while next_tick <= min(t, burn_end) + 1e-9:
+            if switched or fight.switch_second is None or next_tick < fight.switch_second:
+                health = fight.tank_health if fight.tank and not switched else fight.backline_health
+                tick_damage = 0.01 * health
+                result.damage += tick_damage
+                result.burn_damage += tick_damage
+                if trace:
+                    result.events.append((round(next_tick, 3), "burn", tick_damage))
+            next_tick += 1
         if fight.switch_second is not None and t >= fight.switch_second and not switched:
             switched = True
+            next_tick, burn_end = math.inf, 0.0
             sunder_until = 0.0
         target_armor = fight.backline_armor if switched else fight.armor
         tank_amp = 0.15*c["Giant Slayer"] if fight.tank and not switched else 0.0
         armor = target_armor*(0.7 if fight.allied_sunder or t < sunder_until else 1)
         multiplier = (base_amp + tank_amp + 0.05*flail*min(4, crit_mass))*100/(100+armor)
+        durability = fight.tank_durability if fight.tank and not switched else fight.backline_durability
+        multiplier *= 1 - durability
         hits = []
         if pending and pending[0] <= t+1e-8:
             count = 0
@@ -139,6 +165,10 @@ def simulate(build, fight=Fight(), trace=False):
                 mana += per_attack
             cast_allowed = t + 0.24/speed
             hits.append(("attack", base_ad*ad*multiplier*crit, chance))
+        if hits and burn_duration and not fight.allied_burn:
+            if t > burn_end + 1e-9 or math.isinf(next_tick):
+                next_tick = t + 1
+            burn_end = t + burn_duration
         for event, damage, proc in hits:
             result.damage += damage
             if c["Last Whisper"]:
