@@ -52,3 +52,9 @@ The guide build, Guinsoo's Rageblade + Last Whisper + Infinity Edge, deals 433.3
 At 10 seconds the best triple is Deathblade + Giant Slayer + Last Whisper. At 30 seconds Rageblade wins as a single item. Those time cutoffs change how many attacks and missiles land. The target has unlimited health so overkill never removes it from the test. The scores are comparative simulations, not observed match statistics. Close differences depend on attack timing, crits, gift order and item-effect assumptions.
 
 [Baseline rankings](results/baseline.csv) · [Distinct items](results/distinct.csv) · [10 seconds](results/ten_seconds.csv) · [30 seconds](results/thirty_seconds.csv) · [Allied Sunder](results/allied_sunder.csv) · [40-armor non-tank](results/backline.csv)
+
+## Jinx Item Lab
+
+Run `python build_site.py` with Python 3.10+ and open `dist/index.html` in a browser. The generated page works offline and can be served by any static host. Rebuild after changing simulator logic or item data.
+
+Select a tank (150 armor), backliner (40 armor), or a tank that gives way to a backliner at 5, 10, or 15 seconds. All fights last 20 seconds. Lock up to three items, including repeated copies. Each feasible slot count shows the highest expected DPS and up to two alternatives. The generator evaluates all five target schedules in Python; the browser filters the results without sending item selections to a server.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jinx Item Lab · TFT Simulator</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f3ff;--muted:#bab8cc;--line:#403d53;--panel:#201e2c;--cyan:#89eee2;--pink:#f3a8db}
+*{box-sizing:border-box}body{margin:0;background:#14131d;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{width:min(1080px,94%);margin:2rem auto 4rem}header{border-bottom:1px solid var(--line);padding:1rem 0 1.5rem}.meta{color:var(--cyan);font-weight:650;letter-spacing:.06em}h1{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.055em;margin:.1rem 0}h2{font-size:1.35rem;margin:0 0 .6rem}p{margin:.4rem 0;color:var(--muted)}.setup,.results{display:grid;gap:1rem;margin:1.3rem 0}.setup{grid-template-columns:1fr 1fr}.results{grid-template-columns:repeat(3,minmax(0,1fr))}.box,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}.tabs,.locks{display:flex;gap:.5rem;flex-wrap:wrap}button,select{background:#171622;border:1px solid #615c76;color:var(--ink);font:inherit;padding:.5rem .65rem;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#132524}button:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}label{display:block;margin:.65rem 0}.locks select{width:100%;margin:.13rem 0}.locks{display:block}.score{font-size:2rem;letter-spacing:-.04em;color:var(--cyan);font-weight:750}.score small{font-size:.85rem;letter-spacing:0}article h3{margin:0;font-size:1.05rem;color:var(--pink)}article ol{padding-left:1.3rem}article li{margin:.55rem 0}details{margin:1rem 0;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}.alternative{font-size:.92rem;margin:.6rem 0}.results article{border-top:3px solid var(--line)}.results article:last-child{border-top-color:var(--cyan)}[hidden]{display:none!important}@media(max-width:740px){.setup,.results{grid-template-columns:1fr}main{margin-top:.75rem}}
+</style>
+<main>
+<header><div class="meta">SET 19.2b · IONIC SPARK</div><h1>Jinx Item Lab</h1><p>Compare one-, two-, and three-item builds for two-star Big Shot Jinx.</p></header>
+<section class="setup" aria-label="Fight setup">
+<div class="box"><h2>Target scenario</h2><div class="tabs" id="targets">
+<button data-target="tank" aria-pressed="true">Tank</button><button data-target="mixed" aria-pressed="false">Tank then backline</button><button data-target="backline" aria-pressed="false">Backline only</button></div>
+<label id="timing" hidden>Switch target after <select id="switch"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option></select></label><p id="description"></p></div>
+<div class="box"><h2>Locked items</h2><p>Keep these items in every eligible build.</p><div class="locks" id="locks"></div></div>
+</section>
+<h2>Best builds</h2><p id="summary" aria-live="polite"></p><section class="results" id="results" aria-label="Ranked builds"></section>
+<details><summary>Fight assumptions</summary><p>20 seconds of uninterrupted attacks. Seven Ionic Spark, two Hitmaker, Big Shot Jinx. Personal AD gift at 12 seconds. No allied Sunder or consumables. The tank has 150 armor and activates Giant Slayer’s tank bonus. The backliner has 40 armor. Both are fixed targets until the selected switch or fight end.</p><p>At the switch, subsequent hits land on the backliner. Jinx keeps mana, attack progress, stacks, and pending missiles. Last Whisper must apply Sunder again. Scores are expected personal DPS. Shields, target deaths, and teammate damage are outside this calculation.</p></details>
+</main><script type="application/json" id="data">__BUILD_DATA__</script>
+<script>
+const {items, scenarios, rows} = JSON.parse(document.getElementById('data').textContent);
+const el = id => document.getElementById(id);
+let target = 'tank';
+for (let slot = 1; slot <= 3; slot++) {
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Locked item ' + slot);
+  select.add(new Option('Open slot ' + slot, ''));
+  items.forEach((item, i) => select.add(new Option(item, i)));
+  select.onchange = render;
+  el('locks').append(select);
+}
+el('targets').addEventListener('click', event => {
+  if (!event.target.dataset.target) return;
+  target = event.target.dataset.target;
+  for (const button of el('targets').children) button.setAttribute('aria-pressed', String(button.dataset.target === target));
+  render();
+});
+el('switch').onchange = render;
+function matches(indices, locks) {
+  const remaining = indices.slice();
+  for (const item of locks) {
+    const index = remaining.indexOf(item);
+    if (index < 0) return false;
+    remaining.splice(index, 1);
+  }
+  return true;
+}
+function add(parent, tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+function render() {
+  const mixed = target === 'mixed';
+  el('timing').hidden = !mixed;
+  const seconds = el('switch').value;
+  el('description').textContent = mixed ? '150 armor for ' + seconds + 's, then 40 armor for ' + (20-seconds) + 's.' :
+    target === 'tank' ? '150 armor · Gargoyle Shyvana with five attackers.' : '40 armor · non-tank carry.';
+  const scenario = scenarios.indexOf(mixed ? 'mixed' + seconds : target);
+  const locks = Array.from(el('locks').children).filter(s => s.value !== '').map(s => Number(s.value));
+  const eligible = rows.filter(([indices]) => matches(indices, locks)).sort((a,b) => b[1][scenario]-a[1][scenario]);
+  el('summary').textContent = eligible.length.toLocaleString() + ' eligible builds · 20-second fight · sorted by expected DPS';
+  el('results').replaceChildren();
+  for (let slots = 1; slots <= 3; slots++) {
+    const card = add(el('results'), 'article', '');
+    add(card, 'h3', slots + (slots === 1 ? ' item' : ' items'));
+    const top = eligible.filter(([indices]) => indices.length === slots).slice(0,3);
+    if (!top.length) { add(card, 'p', 'Requires at least ' + locks.length + ' slots for your locked items.'); continue; }
+    const [[indices, scores]] = top;
+    const score = add(card, 'div', scores[scenario].toFixed(1), 'score');
+    add(score, 'small', ' DPS');
+    const list = add(card, 'ol', '');
+    indices.forEach(i => add(list, 'li', items[i]));
+    if (top.length > 1) {
+      const details = add(card, 'details', '');
+      add(details, 'summary', 'Compare alternatives');
+      for (const [build, values] of top.slice(1)) add(details, 'p', build.map(i => items[i]).join(' + ') + ' · ' + values[scenario].toFixed(1) + ' DPS', 'alternative');
+    }
+  }
+}
+render();
+</script></html>
