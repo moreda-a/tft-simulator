@@ -21,13 +21,12 @@ class Fight:
     gift_second: float = 12
     big_shot: bool = True
     stars: int = 2
-    step: float = 0.05
 
     def __post_init__(self):
         if self.stars not in (1, 2, 3) or self.seconds <= 0 or self.armor < 0:
             raise ValueError("Invalid star level, duration or armor")
-        if not 0 < self.step <= 0.1 or self.gift_second < 0:
-            raise ValueError("Invalid timestep or gift time")
+        if self.gift_second < 0:
+            raise ValueError("Invalid gift time")
 
 
 @dataclass
@@ -57,8 +56,9 @@ def simulate(build, fight=Fight(), trace=False):
     c, s = build.count, build.stats
     result = Result()
     precision = c["Infinity Edge"] + c["Jeweled Gauntlet"]
-    chance = min(1, 0.25 + s["crit"])
-    crit_bonus = 0.4 + 0.1 * max(0, precision - 1)
+    total_crit = 0.25 + s["crit"]
+    chance = min(1, total_crit)
+    crit_bonus = 0.4 + 0.1 * max(0, precision - 1) + max(0, total_crit - 1)
     crit = 1 + chance * crit_bonus
     ability_crit = crit if precision else 1
     adaptive = 1 + 0.15 * c["Adaptive Helm"]
@@ -80,14 +80,26 @@ def simulate(build, fight=Fight(), trace=False):
     attack_progress = 0.84
     busy_until = mana_unlock = cast_allowed = sunder_until = 0.0
     last = 0.0
-    for tick in range(1, math.ceil(fight.seconds / fight.step)+1):
-        t = min(fight.seconds, round(tick*fight.step, 8))
-        while recent_crits and recent_crits[0][0] <= t-5:
-            crit_mass -= recent_crits.popleft()[1]
-        whole_seconds = int(last+1e-8)
+    while last < fight.seconds-1e-10:
+        whole_seconds = math.floor(last+1e-10)
         speed_bonus = (s["speed"] + speed_per_sec*whole_seconds + 0.07*(whole_seconds//4)
                        + 0.15*kraken*(result.attacks >= 15))
         speed = min(5, JINX["attack_speed"]*(1+speed_bonus))
+        # Integrate only to the next state change. Whole seconds cover all
+        # periodic item and letter buffs, including multiples of four/five.
+        next_attack = max(last, busy_until) + max(0, 1-attack_progress)/speed
+        times = [fight.seconds, whole_seconds+1, next_attack]
+        regen = s["regen"]*adaptive
+        ready = max(busy_until, cast_allowed)
+        if mana >= JINX["max_mana"]-1e-8:
+            times.append(ready)
+        elif regen:
+            times.append(max(ready, max(last, mana_unlock)+(JINX["max_mana"]-mana)/regen))
+        if pending:
+            times.append(pending[0])
+        t = min(time for time in times if time > last+1e-10)
+        while recent_crits and recent_crits[0][0] <= t-5+1e-10:
+            crit_mass -= recent_crits.popleft()[1]
         mana += s["regen"]*adaptive*max(0, t-max(last, mana_unlock))
         attack_progress += speed*max(0, t-max(last, busy_until))
         titan_bonus = 0.02*titan*min(25, result.attacks)
@@ -105,10 +117,10 @@ def simulate(build, fight=Fight(), trace=False):
             damage = count*(missile_ad*ad + missile_ap*ap/100)*multiplier*ability_crit
             result.missiles += count
             hits.append(("missile", damage, count*chance if precision else 0))
-        if attack_progress >= 1-1e-9 and t >= busy_until:
+        if attack_progress >= 1-1e-9 and t+1e-9 >= busy_until:
             attack_progress -= 1
             result.attacks += 1
-            if t >= mana_unlock:
+            if t+1e-9 >= mana_unlock:
                 mana += per_attack
             cast_allowed = t + 0.24/speed
             hits.append(("attack", base_ad*ad*multiplier*crit, chance))
@@ -121,7 +133,7 @@ def simulate(build, fight=Fight(), trace=False):
                 crit_mass += proc
             if trace:
                 result.events.append((round(t, 3), event, round(damage, 3)))
-        if mana >= JINX["max_mana"]-1e-8 and t >= max(busy_until, cast_allowed):
+        if mana >= JINX["max_mana"]-1e-8 and t+1e-9 >= max(busy_until, cast_allowed):
             mana -= JINX["max_mana"]
             result.casts += 1
             speed_at_cast = max(0, speed/JINX["attack_speed"]-1)

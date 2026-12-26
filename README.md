@@ -27,3 +27,28 @@ The model uses star-specific unbuffed missile damage (45/68/350 physical from AD
 - [Attack and effect timings](https://tftraits.com/champions/jinx/)
 - [Ionic Spark gift targeting](https://tftips.app/en/traits/19_ionicspark)
 - [Patch 19.2b item stats and effects](https://www.littlebuddybot.com/en/19.2b/set/)
+
+## Rank item builds
+
+```sh
+python rank.py --top 3
+python rank.py --slots 3 --require "Guinsoo's Rageblade" --distinct
+python rank.py --seconds 30 --armor 120 --sunder
+python rank.py --non-tank --armor 40 --gift 4
+```
+
+The search independently scores all 35 singles, 630 pairs and 7,770 triples when repeats are enabled. Repeated items share debuffs; the search treats repeated copies as equipable and does not enforce component inventory. Use `--distinct` for three different items. The event clock advances to attack, mana, missile and buff boundaries. Damage stops exactly at the requested time. Crit chance over 100% is modeled as extra crit damage at 1:1.
+
+### Two-star Jinx against a 100-armor tank
+
+| Slots | Highest modeled 20-second DPS | DPS |
+|---|---|---:|
+| 1 | Deathblade | 219.85 |
+| 2 | Deathblade + Giant Slayer | 320.80 |
+| 3 | Deathblade + Giant Slayer + Guinsoo's Rageblade | 466.75 |
+
+The guide build, Guinsoo's Rageblade + Last Whisper + Infinity Edge, deals 433.32 DPS in the same fight. Last Whisper also helps allied physical carries; the objective here scores only Jinx. The strongest three-distinct-item alternative to the winner is Giant Slayer + Guinsoo's Rageblade + Last Whisper (453.74 DPS).
+
+At 10 seconds the best triple is Deathblade + Giant Slayer + Last Whisper. At 30 seconds Rageblade wins as a single item. Those time cutoffs change how many attacks and missiles land. The target has unlimited health so overkill never removes it from the test. The scores are comparative simulations, not observed match statistics. Close differences depend on attack timing, crits, gift order and item-effect assumptions.
+
+[Baseline rankings](results/baseline.csv) · [Distinct items](results/distinct.csv) · [10 seconds](results/ten_seconds.csv) · [30 seconds](results/thirty_seconds.csv) · [Allied Sunder](results/allied_sunder.csv) · [40-armor non-tank](results/backline.csv)
