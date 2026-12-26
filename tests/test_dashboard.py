@@ -1,3 +1,4 @@
+from dataclasses import replace
 import json
 import random
 import shutil
@@ -5,7 +6,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from simulator import Build, Fight, ITEMS, JINX, simulate
+from simulator import Build, Fight, ITEMS, JINX, VAYNE, simulate
 
 
 class DashboardTests(unittest.TestCase):
@@ -29,14 +30,16 @@ class DashboardTests(unittest.TestCase):
                           tank_durability=.19, backline_durability=.05, tank=target != "backline", switch_second=switch if target == "mixed" else None,
                           backline_armor=40, stars=config["stars"], gift_second=config["gift"],
                           big_shot=config["bigShot"], allied_sunder=config["sunder"])
-            cases.append([names, config])
-            expected.append(simulate(Build(names), fight).damage / seconds)
+            for carry in ["jinx", "vayne"]:
+                ricochet = carry == "vayne" and i % 3 == 0
+                cases.append([names, dict(config, ricochet=ricochet), carry])
+                expected.append(simulate(Build(names), replace(fight, carry=carry, ricochet=ricochet)).damage / seconds)
         script = Path(__file__).resolve().parents[1].joinpath("web/combat.js").read_text()
         script += """
-const [items,unit,cases] = JSON.parse(require('fs').readFileSync(0,'utf8'));
-console.log(JSON.stringify(cases.map(([names,f]) => damagePerSecond(names,items,unit,f))));
+const [items,units,cases] = JSON.parse(require('fs').readFileSync(0,'utf8'));
+console.log(JSON.stringify(cases.map(([names,f,carry]) => damagePerSecond(names,items,units[carry],f))));
 """
         results = subprocess.check_output(["node", "-e", script], text=True,
-                                          input=json.dumps([ITEMS, JINX, cases]))
+                                          input=json.dumps([ITEMS, {"jinx": JINX, "vayne": VAYNE}, cases]))
         for case, got, want in zip(cases, json.loads(results), expected):
             self.assertAlmostEqual(got, want, places=6, msg=str(case))

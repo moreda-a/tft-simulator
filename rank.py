@@ -1,4 +1,4 @@
-"""Rank Jinx builds, with optional component and teammate constraints."""
+"""Rank carry builds, with optional component and teammate constraints."""
 import argparse
 import csv
 import itertools
@@ -24,6 +24,8 @@ def rank(fight, slots, distinct=False, pool=None, required=()):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--carry", choices=("jinx", "vayne"), default="jinx")
+    parser.add_argument("--ricochet", action="store_true")
     parser.add_argument("--seconds", type=float, default=20)
     parser.add_argument("--armor", type=float, default=100)
     parser.add_argument("--stars", type=int, default=2)
@@ -37,7 +39,7 @@ if __name__ == "__main__":
     parser.add_argument("--top", type=int, default=5)
     args = parser.parse_args()
     fight = Fight(args.seconds, args.armor, not args.non_tank, args.sunder,
-                  args.gift, not args.no_big_shot, args.stars)
+                  args.gift, not args.no_big_shot, args.stars, carry=args.carry, ricochet=args.ricochet)
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["slots", "rank", "items", "damage", "dps", "attacks", "casts", "missiles"])
     for slots in args.slots:
