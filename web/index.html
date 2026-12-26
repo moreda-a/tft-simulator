@@ -52,10 +52,10 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 <button aria-pressed="true" data-panel="ability">Ability</button><button aria-pressed="false" data-panel="stats">Base stats</button></div>
 <div id="ability"><h3>Boom Boom POW POW</h3><div class="mana"><i data-symbol="mana"></i>30 / 90 mana</div><p>Fire 16 missiles, plus one per <b class="speed"><i data-symbol="as"></i>35% bonus AS</b>. Each missile deals physical damage.</p>
 <table class="scaling"><caption>Damage per missile</caption><thead><tr><th>Scaling</th><th>1★</th><th>2★</th><th>3★</th></tr></thead><tbody>
-<tr class="physical"><th><i data-symbol="ad"></i> AD term</th><td>45</td><td>68</td><td>350</td></tr>
-<tr class="magic"><th><i data-symbol="ap"></i> AP term</th><td>6</td><td>9</td><td>30</td></tr>
+<tr class="physical"><th><i data-symbol="ad"></i> AD</th><td>45</td><td>68</td><td>350</td></tr>
+<tr class="magic"><th><i data-symbol="ap"></i> AP</th><td>6</td><td>9</td><td>30</td></tr>
 <tr><th>Base total</th><td>51</td><td>77</td><td>380</td></tr></tbody></table>
-<p id="spell-damage"></p><p>2.24s cast · 2.22s mana lock</p></div>
+<p id="spell-damage"><b>Physical at <span id="formula-stars"></span>★</b> = <b class="physical"><span id="ad-coefficient"></span> × <i data-symbol="ad"></i>AD</b> + <b class="magic"><span id="ap-coefficient"></span> × <i data-symbol="ap"></i>AP</b></p><p>Both start at 100%. At 120% AD, use 1.2 for AD.</p><p>2.24s cast · 2.22s mana lock</p></div>
 <div id="stats" hidden><h3 id="stats-title"></h3><dl id="stat-grid"></dl></div></section><div class="box"><h2>Items on Jinx</h2>
 <div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
 <div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div></section>
@@ -165,7 +165,9 @@ function showUnit() {
   const ad = [45,68,350][star], ap = [6,9,30][star];
   document.querySelectorAll('.scaling tr').forEach(row => [...row.cells].forEach((cell,i) =>
     cell.classList.toggle('active-star',i === fight.stars)));
-  el('spell-damage').innerHTML = '<b class="physical">Physical at '+fight.stars+'★</b> = <b class="physical">'+ad+' × AD multiplier</b> + <b class="magic">'+ap+' × AP / 100</b>.';
+  el('formula-stars').textContent = fight.stars;
+  el('ad-coefficient').textContent = ad;
+  el('ap-coefficient').textContent = ap;
   el('stat-grid').replaceChildren();
   const stats = {'Health':[850,1530,2754][star],'Mana':'30 / 90','Attack damage':[55,82.5,123.75][star],
     'Ability power':100,'Armor':unit.armor,'Magic resist':unit.mr,'Attack speed':unit.attack_speed,
