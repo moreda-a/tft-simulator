@@ -44,6 +44,7 @@ details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size
 <label>Tank durability (%)<input id="tank-dr" type="number" min="0" max="100" step="any" value="19" required></label>
 <label>Backline durability (%)<input id="back-dr" type="number" min="0" max="100" step="any" value="0" required></label>
 <label>AD gift at (seconds)<input id="gift" type="number" min="0" max="121" value="12" required></label></div>
+<label><input id="unique-items" type="checkbox" checked> Only suggest duplicate items when I lock extra copies</label>
 <label><input id="ally-burn" type="checkbox"> Ally already maintains 1% Burn</label><label><input id="sunder" type="checkbox"> Ally supplies Sunder</label><label><input id="big-shot" type="checkbox" checked> Jinx is a Big Shot</label>
 <p>7 Ionic Spark, 2 Hitmaker, no consumables. Fixed-HP targets survive until the switch or fight end. HP sets Burn size; shields and healing are excluded. Backline default is base two-star Jinx.</p><p>Shyvana: (1,800 base + 600 from two Visages + 100 Gargoyle + 400 Ionic Spark + 100 team HP) × 1.15 Frontman = 3,450. ¹After first cast use × 1.25. Two 10% Visages are modeled as 19% durability. Both geared presets exclude her transformation. Burn starts one second after the first hit; Wound affects healing and adds no DPS.</p>
 <div class="tabs"><button type="submit">Apply settings</button><button type="button" id="reset-fight">Reset defaults</button></div></form></details>
@@ -122,8 +123,10 @@ el('targets').addEventListener('click', event => {
   render();
 });
 let fight;
+let uniqueItems;
 let scoreCache = new Map();
 function applySettings() {
+  uniqueItems = el('unique-items').checked;
   fight = {seconds:+el('duration').value, stars:+el('stars').value,
     tankArmor:+el('tank-armor').value, backArmor:+el('back-armor').value,
     tankHP:+el('tank-hp').value, backHP:+el('back-hp').value, alliedBurn:el('ally-burn').checked,
@@ -172,14 +175,15 @@ function showUnit() {
     const cell = add(el('stat-grid'),'div',''); add(cell,'dt',label); const dd = add(cell,'dd',''); appendSymbol(dd,keys[index]); dd.append(String(value));
   }
 }
-function matches(indices, locks) {
+function matches(indices, locks, uniqueItems) {
   const remaining = indices.slice();
   for (const item of locks) {
     const index = remaining.indexOf(item);
     if (index < 0) return false;
     remaining.splice(index, 1);
   }
-  return true;
+  if (!uniqueItems) return true;
+  return remaining.every((item, index) => !locks.includes(item) && remaining.indexOf(item) === index);
 }
 function add(parent, tag, value, className) {
   const node = document.createElement(tag);
@@ -208,7 +212,7 @@ function render() {
     button.setAttribute('aria-pressed',String(slots === count));
     button.onclick = () => {slots=count; render(); el('sizes').children[count-1].focus();};
   }
-  const eligible = rows.filter(indices => indices.length === slots && matches(indices,locks))
+  const eligible = rows.filter(indices => indices.length === slots && matches(indices,locks,uniqueItems))
     .map(indices => {
       if (!scoreCache.has(indices)) scoreCache.set(indices, damagePerSecond(indices.map(i => items[i]),rules,unit,config));
       return [indices,scoreCache.get(indices)];
