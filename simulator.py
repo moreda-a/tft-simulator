@@ -1,0 +1,153 @@
+"""Expected single-target damage in the Set 19 Ionic Spark board."""
+import argparse
+import json
+import math
+from collections import Counter, deque
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent / "data" / "19.2b"
+ITEMS = json.loads((DATA / "items.json").read_text())
+JINX = json.loads((DATA / "champions.json").read_text())["Jinx"]
+BOARD = json.loads((DATA / "ionic_spark.json").read_text())
+
+
+@dataclass(frozen=True)
+class Fight:
+    seconds: float = 20
+    armor: float = 100
+    tank: bool = True
+    allied_sunder: bool = False
+    gift_second: float = 12
+    big_shot: bool = True
+    stars: int = 2
+    step: float = 0.05
+
+    def __post_init__(self):
+        if self.stars not in (1, 2, 3) or self.seconds <= 0 or self.armor < 0:
+            raise ValueError("Invalid star level, duration or armor")
+        if not 0 < self.step <= 0.1 or self.gift_second < 0:
+            raise ValueError("Invalid timestep or gift time")
+
+
+@dataclass
+class Result:
+    damage: float = 0
+    attacks: int = 0
+    casts: int = 0
+    missiles: int = 0
+    events: list = field(default_factory=list)
+
+
+class Build:
+    def __init__(self, names=()):
+        if len(names) > 3 or any(n not in ITEMS for n in names):
+            raise ValueError(f"Expected up to three supported items: {names}")
+        self.names = tuple(names)
+        self.count = Counter(names)
+        self.stats = Counter()
+        for name in names:
+            self.stats.update(ITEMS[name])
+
+
+def simulate(build, fight=Fight(), trace=False):
+    """Advance the attack clock, mana lock, gift effects and missile impacts."""
+    if not {"7 Ionic Spark", "2 Hitmaker"}.issubset(BOARD["traits"]):
+        raise ValueError("Scenario requires seven Ionic Spark and two Hitmaker")
+    c, s = build.count, build.stats
+    result = Result()
+    precision = c["Infinity Edge"] + c["Jeweled Gauntlet"]
+    chance = min(1, 0.25 + s["crit"])
+    crit_bonus = 0.4 + 0.1 * max(0, precision - 1)
+    crit = 1 + chance * crit_bonus
+    ability_crit = crit if precision else 1
+    adaptive = 1 + 0.15 * c["Adaptive Helm"]
+    starting_ad = 1.12 + 0.20 * fight.big_shot + s["ad"] + 0.36*c["Hand Of Justice"] + 0.1*c["Adaptive Helm"]
+    starting_ap = 100 + s["ap"] + 36*c["Hand Of Justice"] + 10*c["Adaptive Helm"]
+    base_amp = 1 + s["amp"] + 0.15*c["Giant Slayer"]*fight.tank
+    mana = JINX["start_mana"] + 10*c["Blue Buff"] + 20*c["Protector's Vow"]
+    per_attack = adaptive*(10 + 5*c["Spear of Shojin"] + (2 + 2*chance)*c["Nashor's Tooth"])
+    base_ad = JINX["attack_damage"] * (1, 1.5, 2.25)[fight.stars-1]
+    missile_ad = (45, 68, 350)[fight.stars-1]
+    missile_ap = (6, 9, 30)[fight.stars-1]
+    kraken, titan = c["Kraken's Fury"], c["Titan's Resolve"]
+    speed_per_sec = 0.07*c["Guinsoo's Rageblade"] + 0.03*c["Quicksilver"]
+    flail = c["Striker's Flail"]
+    # Expected crit mass in a five-second window approximates Flail stacks.
+    recent_crits = deque()
+    crit_mass = 0.0
+    pending = deque()
+    attack_progress = 0.84
+    busy_until = mana_unlock = cast_allowed = sunder_until = 0.0
+    last = 0.0
+    for tick in range(1, math.ceil(fight.seconds / fight.step)+1):
+        t = min(fight.seconds, round(tick*fight.step, 8))
+        while recent_crits and recent_crits[0][0] <= t-5:
+            crit_mass -= recent_crits.popleft()[1]
+        whole_seconds = int(last+1e-8)
+        speed_bonus = (s["speed"] + speed_per_sec*whole_seconds + 0.07*(whole_seconds//4)
+                       + 0.15*kraken*(result.attacks >= 15))
+        speed = min(5, JINX["attack_speed"]*(1+speed_bonus))
+        mana += s["regen"]*adaptive*max(0, t-max(last, mana_unlock))
+        attack_progress += speed*max(0, t-max(last, busy_until))
+        titan_bonus = 0.02*titan*min(25, result.attacks)
+        ad = (starting_ad + 0.25*(t >= fight.gift_second) + titan_bonus
+              + 0.035*kraken*min(15, result.attacks))*(1+0.15*c["Deathblade"])
+        ap = (starting_ap + 100*titan_bonus + 20*c["Archangel's Staff"]*int(t//5))*(1+0.15*c["Rabadon's Deathcap"])
+        armor = fight.armor*(0.7 if fight.allied_sunder or t < sunder_until else 1)
+        multiplier = (base_amp + 0.05*flail*min(4, crit_mass))*100/(100+armor)
+        hits = []
+        if pending and pending[0] <= t+1e-8:
+            count = 0
+            while pending and pending[0] <= t+1e-8:
+                pending.popleft()
+                count += 1
+            damage = count*(missile_ad*ad + missile_ap*ap/100)*multiplier*ability_crit
+            result.missiles += count
+            hits.append(("missile", damage, count*chance if precision else 0))
+        if attack_progress >= 1-1e-9 and t >= busy_until:
+            attack_progress -= 1
+            result.attacks += 1
+            if t >= mana_unlock:
+                mana += per_attack
+            cast_allowed = t + 0.24/speed
+            hits.append(("attack", base_ad*ad*multiplier*crit, chance))
+        for event, damage, proc in hits:
+            result.damage += damage
+            if c["Last Whisper"]:
+                sunder_until = t+3
+            if flail and proc:
+                recent_crits.append((t, proc))
+                crit_mass += proc
+            if trace:
+                result.events.append((round(t, 3), event, round(damage, 3)))
+        if mana >= JINX["max_mana"]-1e-8 and t >= max(busy_until, cast_allowed):
+            mana -= JINX["max_mana"]
+            result.casts += 1
+            speed_at_cast = max(0, speed/JINX["attack_speed"]-1)
+            shots = 16 + int((speed_at_cast+1e-8)/0.35)
+            end = JINX["cast_seconds"]
+            pending.extend(t+0.56+i*(end-0.56)/(shots-1) for i in range(shots))
+            busy_until = t+end
+            mana_unlock = t+JINX["lock_seconds"]
+            attack_progress = 0.84
+            if trace:
+                result.events.append((round(t, 3), "cast", shots))
+        last = t
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("items", nargs="*")
+    parser.add_argument("--seconds", type=float, default=20)
+    parser.add_argument("--armor", type=float, default=100)
+    parser.add_argument("--stars", type=int, default=2)
+    parser.add_argument("--trace", action="store_true")
+    args = parser.parse_args()
+    fight = Fight(seconds=args.seconds, armor=args.armor, stars=args.stars)
+    result = simulate(Build(args.items), fight, args.trace)
+    for event in result.events:
+        print(*event, sep="\t")
+    print(f"{result.damage:.1f} damage | {result.damage/fight.seconds:.1f} DPS | "
+          f"{result.attacks} attacks | {result.casts} casts | {result.missiles} missiles landed")
