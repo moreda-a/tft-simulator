@@ -25,7 +25,7 @@ def rank(fight, slots, distinct=False, pool=None, required=()):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--carry", choices=("jinx", "vayne"), default="jinx")
-    parser.add_argument("--ricochet", action="store_true")
+    parser.add_argument("--ricochet", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--seconds", type=float, default=20)
     parser.add_argument("--armor", type=float, default=100)
     parser.add_argument("--stars", type=int, default=2)

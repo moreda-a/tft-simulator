@@ -35,7 +35,7 @@ class Fight:
     allied_burn: bool = False
 
     carry: str = "jinx"
-    ricochet: bool = False
+    ricochet: bool | None = None
 
     def __post_init__(self):
         if self.carry not in ("jinx", "vayne"):
@@ -188,7 +188,7 @@ def simulate(build, fight=Fight(), trace=False):
                 result.native_true_damage += true_hit
                 proc = chance if precision else 0
             hit_damage = physical + true_hit
-            if vayne and fight.ricochet:
+            if vayne and fight.ricochet is not False:
                 bounce = hit_damage*unit["board"]["bounce_fraction"]
                 result.ricochet_damage += bounce
                 hit_damage += bounce
