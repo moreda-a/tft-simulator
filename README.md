@@ -57,4 +57,6 @@ At 10 seconds the best triple is Deathblade + Giant Slayer + Last Whisper. At 30
 
 Run `python build_site.py` with Python 3.10+ and open `dist/index.html` in a browser. The generated page works offline and can be served by any static host. Rebuild after changing simulator logic or item data.
 
-Select a tank (150 armor), backliner (40 armor), or a tank that gives way to a backliner at 5, 10, or 15 seconds. All fights last 20 seconds. Lock up to three items, including repeated copies. Each feasible slot count shows the highest expected DPS and up to two alternatives. The generator evaluates all five target schedules in Python; the browser filters the results without sending item selections to a server.
+Select a tank (150 armor), backliner (40 armor), or a tank that gives way to a backliner at 5, 10, or 15 seconds. All fights last 20 seconds. Lock up to three items, including repeated copies. Select a total item count to see the recommended additions and the five highest-scoring builds, with their DPS gaps. The generator evaluates all five target schedules in Python; the browser filters the results without sending item selections to a server.
+
+The offline page embeds a Jinx portrait from Riot Data Dragon and Set 19 item icons from the Little Buddy Bot set reference. The icon strip follows the alphabetically sorted 19.2b item names.

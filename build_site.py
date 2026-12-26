@@ -1,5 +1,6 @@
 """Build the standalone Jinx calculator from the current Python simulator."""
 import argparse
+import base64
 import itertools
 import json
 from pathlib import Path
@@ -27,6 +28,9 @@ def build_site(output):
             rows.append([indices, scores])
     data = {"items": items, "scenarios": list(SCENARIOS), "rows": rows}
     template = (ROOT / "web/index.html").read_text()
+    for token, asset in [("__ITEM_ICONS__", "item-icons.webp"), ("__PORTRAIT__", "jinx.webp")]:
+        encoded = base64.b64encode((ROOT / "web" / asset).read_bytes()).decode("ascii")
+        template = template.replace(token, "data:image/webp;base64," + encoded)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.replace("__BUILD_DATA__", json.dumps(data, separators=(",", ":"))))
 
