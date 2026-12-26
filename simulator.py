@@ -80,11 +80,15 @@ def simulate(build, fight=Fight(), trace=False):
     attack_progress = 0.84
     busy_until = mana_unlock = cast_allowed = sunder_until = 0.0
     last = 0.0
-    while last < fight.seconds-1e-10:
-        whole_seconds = math.floor(last+1e-10)
+    def attack_speed(at):
+        whole_seconds = math.floor(at+1e-10)
         speed_bonus = (s["speed"] + speed_per_sec*whole_seconds + 0.07*(whole_seconds//4)
                        + 0.15*kraken*(result.attacks >= 15))
-        speed = min(5, JINX["attack_speed"]*(1+speed_bonus))
+        return min(5, JINX["attack_speed"]*(1+speed_bonus))
+
+    while last < fight.seconds-1e-10:
+        whole_seconds = math.floor(last+1e-10)
+        speed = attack_speed(last)
         # Integrate only to the next state change. Whole seconds cover all
         # periodic item and letter buffs, including multiples of four/five.
         next_attack = max(last, busy_until) + max(0, 1-attack_progress)/speed
@@ -136,7 +140,7 @@ def simulate(build, fight=Fight(), trace=False):
         if mana >= JINX["max_mana"]-1e-8 and t+1e-9 >= max(busy_until, cast_allowed):
             mana -= JINX["max_mana"]
             result.casts += 1
-            speed_at_cast = max(0, speed/JINX["attack_speed"]-1)
+            speed_at_cast = max(0, attack_speed(t)/JINX["attack_speed"]-1)
             shots = 16 + int((speed_at_cast+1e-8)/0.35)
             end = JINX["cast_seconds"]
             pending.extend(t+0.56+i*(end-0.56)/(shots-1) for i in range(shots))
