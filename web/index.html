@@ -3,24 +3,38 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jinx Item Lab · TFT Simulator</title>
 <style>
-:root{color-scheme:dark;--ink:#f4f3ff;--muted:#bab8cc;--line:#403d53;--panel:#201e2c;--cyan:#89eee2;--pink:#f3a8db}
-*{box-sizing:border-box}body{margin:0;background:#14131d;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{width:min(1080px,94%);margin:2rem auto 4rem}header{border-bottom:1px solid var(--line);padding:1rem 0 1.5rem}.meta{color:var(--cyan);font-weight:650;letter-spacing:.06em}h1{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.055em;margin:.1rem 0}h2{font-size:1.35rem;margin:0 0 .6rem}p{margin:.4rem 0;color:var(--muted)}.setup,.results{display:grid;gap:1rem;margin:1.3rem 0}.setup{grid-template-columns:1fr 1fr}.results{grid-template-columns:repeat(3,minmax(0,1fr))}.box,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}.tabs,.locks{display:flex;gap:.5rem;flex-wrap:wrap}button,select{background:#171622;border:1px solid #615c76;color:var(--ink);font:inherit;padding:.5rem .65rem;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#132524}button:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}label{display:block;margin:.65rem 0}.locks select{width:100%;margin:.13rem 0}.locks{display:block}.score{font-size:2rem;letter-spacing:-.04em;color:var(--cyan);font-weight:750}.score small{font-size:.85rem;letter-spacing:0}article h3{margin:0;font-size:1.05rem;color:var(--pink)}article ol{padding-left:1.3rem}article li{margin:.55rem 0}details{margin:1rem 0;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}.alternative{font-size:.92rem;margin:.6rem 0}.results article{border-top:3px solid var(--line)}.results article:last-child{border-top-color:var(--cyan)}[hidden]{display:none!important}@media(max-width:740px){.setup,.results{grid-template-columns:1fr}main{margin-top:.75rem}}
-
-header{display:flex;align-items:center;gap:1.2rem}header img{width:84px;height:84px;border-radius:16px}h1{line-height:1.12}main{max-width:1040px}.setup{grid-template-columns:1fr 1.35fr}.box{min-width:0}.search{font:inherit;color:var(--ink);background:#15141e;border:1px solid #615c76;padding:.6rem .8rem;border-radius:7px;width:100%;margin:.6rem 0}.picks,.chips{display:flex;gap:.4rem;flex-wrap:wrap}.pick,.chip{display:inline-flex;align-items:center;gap:.4rem;text-align:left;padding:.32rem .5rem}.pick:hover,.chip:hover{border-color:var(--cyan)}.chip{color:var(--cyan)}.icon{width:28px;height:28px;flex:none;background-image:url(__ITEM_ICONS__);background-size:auto 100%;border-radius:4px}.hero-build .icon{width:36px;height:36px}.results{display:block}.result-head,.rankrow{display:grid;grid-template-columns:minmax(0,1fr) 6rem 5rem;align-items:center;gap:.65rem;padding:.75rem}.result-head{color:var(--muted);border-bottom:1px solid var(--line)}.rankrow{border-bottom:1px solid var(--line)}.rankrow:first-of-type{background:var(--panel)}.gear{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.gear span{display:inline-flex;align-items:center;gap:.35rem}.num{font-variant-numeric:tabular-nums;text-align:right}.best{color:var(--cyan);font-weight:700}.gap{color:var(--muted)}.hero-build{margin:.7rem 0;padding:1rem;background:#213331;border-left:3px solid var(--cyan);border-radius:7px}.hero-build h3{margin:0 0 .35rem}.tabs button:disabled{opacity:.4}#more{margin-top:.45rem}button{cursor:pointer}.empty{color:var(--muted)}@media(max-width:740px){.setup{grid-template-columns:1fr}.result-head,.rankrow{grid-template-columns:minmax(0,1fr) 4rem 3.5rem;padding:.6rem .25rem}.gear{gap:.32rem}.gear span{font-size:.9rem}header img{width:60px;height:60px}.setup{gap:.6rem}h1{font-size:2rem}}
+:root{color-scheme:dark;--bg:#101019;--panel:#1c1c29;--edge:#383749;--text:#fbf6ff;--muted:#c1bacb;--accent:#f4a4cb;--mint:#86eddb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.4 system-ui,sans-serif}main{max-width:1240px;padding:0 clamp(12px,3vw,46px) 40px;margin:auto}
+header{position:relative;isolation:isolate;overflow:hidden;background:#201924;border-bottom:2px solid var(--accent);margin-bottom:22px}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#191522 10%,rgba(25,21,34,.94) 27%,transparent 70%),url(__SPLASH__) right 8% / min(85%,1120px) auto no-repeat}
+.banner{max-width:1240px;margin:auto;padding:30px clamp(18px,4vw,54px) 32px}
+.meta,.eyebrow,.result-head{font:700 .78rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.meta{color:var(--accent)}h1{font:italic 900 clamp(3.5rem,7vw,6.1rem)/.93 system-ui,sans-serif;letter-spacing:-.065em;margin:12px 0}h1 small{font:550 clamp(.98rem,2vw,1.35rem)/1 system-ui;letter-spacing:0;color:#f6c1df;margin-left:.7rem}
+.traits{display:flex;gap:.45rem;flex-wrap:wrap}.traits span{border:1px solid #776777;background:#201b28e8;padding:4px 9px;border-radius:4px;font-weight:600;font-size:.88rem}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}.setup{display:grid;gap:12px}.box,.ranking{background:var(--panel);border:1px solid var(--edge);border-radius:9px}.box{padding:17px}.ranking{padding:clamp(14px,2vw,24px)}
+h2,h3,p{margin:0}h2{font-size:1.16rem}.ranking h2{font-size:1.5rem;letter-spacing:-.04em}p,.empty,details{color:var(--muted)}p{margin-top:.55rem;font-size:.93rem}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;background:#252433;border:1px solid var(--edge);border-radius:5px;padding:.43rem .68rem}button:hover{border-color:var(--accent)}button[aria-pressed=true]{color:#201520;background:var(--accent);border-color:var(--accent);font-weight:700}button:disabled{opacity:.4}.tabs,.chips{display:flex;gap:.35rem;flex-wrap:wrap}.tabs{margin-top:.65rem}.chips{margin:.5rem 0}.tabs button,.pick,.chip,#more{font-size:.88rem}.search{width:100%;background:#13131d;border:1px solid #565165;border-radius:5px;padding:.6rem .7rem;margin:.35rem 0 .65rem}.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.32rem}.pick,.chip,.gear>span{display:flex;align-items:center;gap:.45rem}.pick,.chip{text-align:left;padding:.3rem .4rem}.pick{line-height:1.12;min-height:39px}.chip{color:var(--mint)}#more{margin-top:.65rem;background:transparent;color:var(--accent)}.icon{width:29px;height:29px;flex:none;background-image:url(__ITEM_ICONS__);background-size:auto 100%;border-radius:4px;box-shadow:0 0 0 1px #ffffff26}
+.rank-title,.hero-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.rank-title .tabs{margin:0}
+.hero-build{margin:17px 0 14px;padding:16px;background:linear-gradient(120deg,#3e2b40,#2d2434 70%);border:1px solid #72506b;border-radius:7px}.hero-summary h3{font-size:.91rem;color:#f5c1dc}.hero-summary strong{font:700 1.35rem/1 ui-monospace,monospace;color:var(--mint)}.hero-summary small{font-size:.75rem}.gear{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.hero-build .gear{margin-top:.8rem}.hero-build .gear>span{font-size:.95rem;font-weight:650}.hero-build .icon{width:40px;height:40px}
+.result-head,.rankrow{display:grid;grid-template-columns:1.5rem minmax(0,1fr) 4.4rem 3.7rem;gap:.45rem;align-items:center;padding:.65rem .15rem}.rankrow{border-top:1px solid var(--edge)}.rankrow .gear{gap:.4rem}.rankrow .gear>span{font-size:.83rem;gap:.35rem}.rankrow .icon{width:24px;height:24px}.rank{color:#ae9caf;font-family:ui-monospace,monospace}.num{text-align:right;font-variant-numeric:tabular-nums}.best{color:var(--mint)}.gap{color:var(--muted);font-size:.88rem}.dpsbar{display:block;height:3px;background:var(--mint);margin:4px 0 0 auto;border-radius:3px}
+details{margin-top:18px;font-size:.91rem}summary{cursor:pointer}.empty{font-size:.9rem}label{display:block;margin-top:.7rem}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:860px){.layout{grid-template-columns:245px minmax(0,1fr);gap:12px}.picks{grid-template-columns:1fr}.rankrow .gear{display:grid}.banner{padding-top:22px;padding-bottom:23px}}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}.setup,.ranking{width:100%}.setup{gap:8px}.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.pick{font-size:.79rem}.box{padding:12px}.rankrow .gear{display:flex}.rankrow .gear>span{font-size:.8rem}header{margin-bottom:12px}header:before{background-size:auto,auto 170%;background-position:center,right 25%}.result-head,.rankrow{grid-template-columns:1.1rem 1fr 3.8rem 3.2rem}.hero-build{padding:12px}.rank-title h2{font-size:1.25rem}.rank-title .tabs{gap:.2rem}}
+@media(max-width:380px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<main>
-<header><img src="__PORTRAIT__" alt=""><div><div class="meta">PATCH 19.2b · IONIC SPARK</div><h1>Jinx item builds</h1><p>Two-star Jinx · 7 Ionic Spark · 2 Hitmaker</p></div></header>
+<header><div class="banner"><div class="meta">TFT Item Lab · Patch 19.2b</div><h1>Jinx<small>★★</small></h1><div class="traits"><span>7 Ionic Spark</span><span>2 Hitmaker</span><span>Big Shot</span></div></div></header>
+<main><div class="layout">
 <section class="setup" aria-label="Fight setup">
 <div class="box"><h2>Target scenario</h2><div class="tabs" id="targets">
 <button data-target="tank" aria-pressed="true">Tank</button><button data-target="mixed" aria-pressed="false">Tank then backline</button><button data-target="backline" aria-pressed="false">Backline only</button></div>
 <label id="timing" hidden>Switch target after <select id="switch"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option></select></label><p id="description"></p></div>
-<div class="box"><h2>What does Jinx already have?</h2>
+<div class="box"><h2>Items on Jinx</h2>
 <div id="locked" class="chips"></div><input id="search" class="search" type="search" aria-label="Find an item to lock" placeholder="Find an item to lock…">
 <div id="picks" class="picks"></div><button id="more" type="button">Show all items</button></div></section>
-<h2>Recommended builds</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div>
+<section class="ranking"><div class="rank-title"><h2>Build rankings</h2><div class="tabs" id="sizes" aria-label="Total item slots"></div></div>
 <div id="recommendation" class="hero-build" aria-live="polite"></div>
-<div class="result-head"><span>Build</span><span class="num">DPS</span><span class="num">Gap</span></div><div id="results" aria-label="Ranked builds"></div>
-<details><summary>Fight assumptions</summary><p>20 seconds of uninterrupted attacks. Seven Ionic Spark, two Hitmaker, Big Shot Jinx. Personal AD gift at 12 seconds. No allied Sunder or consumables. The tank has 150 armor and activates Giant Slayer’s tank bonus. The backliner has 40 armor. Both are fixed targets until the selected switch or fight end.</p><p>At the switch, subsequent hits land on the backliner. Jinx keeps mana, attack progress, stacks, and pending missiles. Last Whisper must apply Sunder again. Scores are expected personal DPS. Shields, target deaths, and teammate damage are outside this calculation.</p></details>
+<div class="result-head"><span>#</span><span>Build</span><span class="num">DPS</span><span class="num">Gap</span></div><div id="results" aria-label="Ranked builds"></div>
+<details><summary>Fight assumptions</summary><p>20 seconds of uninterrupted attacks. Seven Ionic Spark, two Hitmaker, Big Shot Jinx. Personal AD gift at 12 seconds. No allied Sunder or consumables. The tank has 150 armor and activates Giant Slayer’s tank bonus. The backliner has 40 armor. Both are fixed targets until the selected switch or fight end.</p><p>At the switch, subsequent hits land on the backliner. Jinx keeps mana, attack progress, stacks, and pending missiles. Last Whisper must apply Sunder again. Scores are expected personal DPS. Shields, target deaths, and teammate damage are outside this calculation.</p></details></section></div>
 </main><script type="application/json" id="data">__BUILD_DATA__</script>
 <script>
 const {items, scenarios, rows} = JSON.parse(document.getElementById('data').textContent);
@@ -119,15 +133,21 @@ function render() {
   const hero = el('recommendation');
   hero.replaceChildren();
   const title = needed.length === 1 ? 'Best next item' : needed.length ? 'Best additions' : 'Your locked build';
-  add(hero,'h3',title);
+  const summary = add(hero,'div','','hero-summary');
+  add(summary,'h3',locks.length ? title : 'Top build');
+  const total = add(summary,'strong',scores[scenario].toFixed(1));
+  add(total,'small',' DPS');
   const featured = add(hero,'div','','gear');
   (needed.length ? needed : winning).forEach(i => itemLabel(add(featured,'span',''),i));
   el('results').replaceChildren();
   for (const [rank,[indices,values]] of eligible.slice(0,5).entries()) {
     const row = add(el('results'),'div','','rankrow');
+    add(row,'span',String(rank + 1),'rank');
     const gear = add(row,'div','','gear');
     indices.forEach(i => itemLabel(add(gear,'span',''),i));
-    add(row,'strong',values[scenario].toFixed(1),'num');
+    const metric = add(row,'strong',values[scenario].toFixed(1),'num');
+    const bar = add(metric,'i','','dpsbar');
+    bar.style.width = 100 * values[scenario]/scores[scenario] + '%';
     const gap = 100*(scores[scenario]-values[scenario])/scores[scenario];
     add(row,'span',rank === 0 ? 'Best' : '−'+gap.toFixed(1)+'%','num '+(rank === 0 ? 'best':'gap'));
   }

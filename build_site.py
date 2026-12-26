@@ -28,7 +28,7 @@ def build_site(output):
             rows.append([indices, scores])
     data = {"items": items, "scenarios": list(SCENARIOS), "rows": rows}
     template = (ROOT / "web/index.html").read_text()
-    for token, asset in [("__ITEM_ICONS__", "item-icons.webp"), ("__PORTRAIT__", "jinx.webp")]:
+    for token, asset in [("__ITEM_ICONS__", "item-icons.webp"), ("__SPLASH__", "jinx-splash.webp")]:
         encoded = base64.b64encode((ROOT / "web" / asset).read_bytes()).decode("ascii")
         template = template.replace(token, "data:image/webp;base64," + encoded)
     output.parent.mkdir(parents=True, exist_ok=True)
