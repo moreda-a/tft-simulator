@@ -22,7 +22,12 @@ class Fight:
     big_shot: bool = True
     stars: int = 2
 
+    switch_second: float | None = None
+    backline_armor: float = 40
+
     def __post_init__(self):
+        if self.backline_armor < 0 or (self.switch_second is not None and not 0 <= self.switch_second <= self.seconds):
+            raise ValueError("Invalid backline armor or switch time")
         if self.stars not in (1, 2, 3) or self.seconds <= 0 or self.armor < 0:
             raise ValueError("Invalid star level, duration or armor")
         if self.gift_second < 0:
@@ -64,7 +69,7 @@ def simulate(build, fight=Fight(), trace=False):
     adaptive = 1 + 0.15 * c["Adaptive Helm"]
     starting_ad = 1.12 + 0.20 * fight.big_shot + s["ad"] + 0.36*c["Hand Of Justice"] + 0.1*c["Adaptive Helm"]
     starting_ap = 100 + s["ap"] + 36*c["Hand Of Justice"] + 10*c["Adaptive Helm"]
-    base_amp = 1 + s["amp"] + 0.15*c["Giant Slayer"]*fight.tank
+    base_amp = 1 + s["amp"]
     mana = JINX["start_mana"] + 10*c["Blue Buff"] + 20*c["Protector's Vow"]
     per_attack = adaptive*(10 + 5*c["Spear of Shojin"] + (2 + 2*chance)*c["Nashor's Tooth"])
     base_ad = JINX["attack_damage"] * (1, 1.5, 2.25)[fight.stars-1]
@@ -80,6 +85,7 @@ def simulate(build, fight=Fight(), trace=False):
     attack_progress = 0.84
     busy_until = mana_unlock = cast_allowed = sunder_until = 0.0
     last = 0.0
+    switched = False
     def attack_speed(at):
         whole_seconds = math.floor(at+1e-10)
         speed_bonus = (s["speed"] + speed_per_sec*whole_seconds + 0.07*(whole_seconds//4)
@@ -110,8 +116,13 @@ def simulate(build, fight=Fight(), trace=False):
         ad = (starting_ad + 0.25*(t >= fight.gift_second) + titan_bonus
               + 0.035*kraken*min(15, result.attacks))*(1+0.15*c["Deathblade"])
         ap = (starting_ap + 100*titan_bonus + 20*c["Archangel's Staff"]*int(t//5))*(1+0.15*c["Rabadon's Deathcap"])
-        armor = fight.armor*(0.7 if fight.allied_sunder or t < sunder_until else 1)
-        multiplier = (base_amp + 0.05*flail*min(4, crit_mass))*100/(100+armor)
+        if fight.switch_second is not None and t >= fight.switch_second and not switched:
+            switched = True
+            sunder_until = 0.0
+        target_armor = fight.backline_armor if switched else fight.armor
+        tank_amp = 0.15*c["Giant Slayer"] if fight.tank and not switched else 0.0
+        armor = target_armor*(0.7 if fight.allied_sunder or t < sunder_until else 1)
+        multiplier = (base_amp + tank_amp + 0.05*flail*min(4, crit_mass))*100/(100+armor)
         hits = []
         if pending and pending[0] <= t+1e-8:
             count = 0
