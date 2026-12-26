@@ -13,6 +13,17 @@ class VayneTests(unittest.TestCase):
         self.assertEqual(result.damage, result.native_true_damage)
         self.assertEqual(result.missiles, 0)
 
+    def test_mana_resumes_after_third_empowered_attack(self):
+        result = simulate(Build(), Fight(carry="vayne", seconds=30), trace=True)
+        attacks = 0
+        at_cast = []
+        for _, event, _ in result.events:
+            if event == "attack":
+                attacks += 1
+            elif event == "cast":
+                at_cast.append(attacks)
+        self.assertEqual(at_cast[:3], [5, 13, 21])
+
     def test_optional_trickshot_and_no_big_shot(self):
         fight = Fight(carry="vayne")
         build = Build(["Deathblade"])

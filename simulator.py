@@ -125,7 +125,7 @@ def simulate(build, fight=Fight(), trace=False):
         # periodic item and letter buffs, including multiples of four/five.
         next_attack = max(last, busy_until) + max(0, 1-attack_progress)/speed
         times = [fight.seconds, whole_seconds+1, next_attack]
-        regen = s["regen"]*adaptive
+        regen = 0 if empowered else s["regen"]*adaptive
         ready = max(busy_until, cast_allowed)
         if mana >= unit["max_mana"]-1e-8:
             times.append(ready)
@@ -136,7 +136,7 @@ def simulate(build, fight=Fight(), trace=False):
         t = min(time for time in times if time > last+1e-10)
         while recent_crits and recent_crits[0][0] <= t-5+1e-10:
             crit_mass -= recent_crits.popleft()[1]
-        mana += s["regen"]*adaptive*max(0, t-max(last, mana_unlock))
+        mana += regen*max(0, t-max(last, mana_unlock))
         attack_progress += speed*max(0, t-max(last, busy_until))
         titan_bonus = 0.02*titan*min(25, result.attacks)
         ad = (starting_ad + 0.25*(not vayne and t >= fight.gift_second) + titan_bonus
@@ -174,7 +174,7 @@ def simulate(build, fight=Fight(), trace=False):
         if attack_progress >= 1-1e-9 and t+1e-9 >= busy_until:
             attack_progress -= 1
             result.attacks += 1
-            if t+1e-9 >= mana_unlock:
+            if not empowered and t+1e-9 >= mana_unlock:
                 mana += per_attack
             cast_allowed = t + 0.24/speed
             physical = base_ad*ad*multiplier*crit
